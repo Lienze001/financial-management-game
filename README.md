@@ -1,10 +1,53 @@
-# 财务经营游戏 · Financial Management Game
+<div align="center">
 
-A multiplayer construction-business simulation: bid for contracts, manage cash, buy and trade equipment, borrow from a risk-pricing bank, and earn surety capacity through sound finances.
+# 财务经营游戏
+### Financial Management Game
 
-**试玩 / Play:** https://financial-management-game.enzel541168.chatgpt.site
+**经营一家建筑公司，把每一次决策变成现金流。**<br>
+Build your company. Win contracts. Keep cash flowing.
 
-![Bank and surety interface](docs/screenshots/finance-market.jpg)
+<p>
+  <a href="https://financial-management-game.enzel541168.chatgpt.site"><img src="https://img.shields.io/badge/Play-立即开始-2d6a4f?style=for-the-badge" alt="Play online" /></a>
+  <a href="https://github.com/enzel-create/financial-management-game/stargazers"><img src="https://img.shields.io/github/stars/enzel-create/financial-management-game?style=for-the-badge&amp;logo=github&amp;color=e9c46a" alt="GitHub stars" /></a>
+  <a href="https://github.com/enzel-create/financial-management-game/forks"><img src="https://img.shields.io/github/forks/enzel-create/financial-management-game?style=for-the-badge&amp;logo=github&amp;color=95d5b2" alt="GitHub forks" /></a>
+</p>
+
+[开始游戏 · Play](https://financial-management-game.enzel541168.chatgpt.site) ·
+[玩法 · How to play](#how-to-play) ·
+[本地运行 · Run locally](#run-locally) ·
+[参与贡献 · Contribute](#contribute) ·
+[Star 趋势](#star-history)
+
+无需登录 ChatGPT · 每家公司 1–4 人 · 每局 15–20 分钟<br>
+No ChatGPT login required · 1–4 players per company · 15–20 minute rounds
+
+</div>
+
+---
+
+## ✨ 游戏特色 · Highlights
+
+从公开大厅加入竞争，与队友分工经营。投标、设备、融资和团队状态会共同影响公司的未来。
+
+| | 你可以做什么 · What you can do |
+| --- | --- |
+| 🏗️ 项目经营 | 密封投标、联合竞标、节点施工与客户回款。Win contracts and manage delivery. |
+| 🏦 银行与担保 | 按风险融资，管理利息、还款与履约担保。Balance credit, debt and surety capacity. |
+| 🚜 设备市场 | 购买新旧设备，与其他公司交易，承担折旧和维护。Buy, use and trade equipment. |
+| 🤝 四人协作 | 总经理、项目、财务、运营分工，大额审批与共享记录。Role-based teamwork and approvals. |
+| 📊 经营看板 | 查看报表、现金流、预算偏差和公司健康。Track finances and company health. |
+| 🌐 联机体验 | 公开大厅、五种界面语言，以及回款与贷款的不同提示音。Public rooms, five languages and distinct cash alerts. |
+
+## 🎮 游戏预览 · Preview
+
+[![银行、担保与设备市场 / Bank, surety and equipment market](docs/screenshots/finance-market.jpg)](https://financial-management-game.enzel541168.chatgpt.site)
+
+<details>
+<summary><strong>查看四人协作界面 · See company teamwork</strong></summary>
+
+![公司角色与共享操作记录 / Roles and shared activity](docs/screenshots/company-teamwork.jpg)
+
+</details>
 
 ## How to play
 
@@ -76,3 +119,44 @@ In multiplayer companies, bids (company contract share), loans and equipment pur
 ## Public room lobby
 
 The home page lists public, not-yet-started rooms with free company seats and a host active in the last 10 minutes. It refreshes every 5 seconds. Select an existing company (maximum 4 members), or create a new company (maximum 12 per room). New rooms default to public and can be set to unlisted before creation or by the host before starting. Old rooms are not automatically listed. Only room code, duration, company names and headcounts are exposed, never player credentials, nicknames, bids or financial data. Starting a round removes its room from the lobby.
+
+---
+
+<a id="star-history"></a>
+## ⭐ 支持游戏 · Star History
+
+喜欢这款游戏？欢迎点亮仓库右上角的 **Star**，帮助更多玩家发现它。想接收后续更新，可以在 GitHub 的 **Watch** 菜单中选择通知类型。
+
+Enjoy the game? Give the repository a **Star** and help other players discover it. Use **Watch** to choose the updates you want to receive.
+
+[![GitHub stars](https://img.shields.io/github/stars/enzel-create/financial-management-game?style=social)](https://github.com/enzel-create/financial-management-game/stargazers)
+
+[![Star History Chart](https://api.star-history.com/svg?repos=enzel-create/financial-management-game&type=Timeline)](https://star-history.com/#enzel-create/financial-management-game&Date)
+
+<sub>图表由 Star History 提供，数据来自本仓库；星标较少时曲线可能只有少量点，更新也可能有缓存延迟。[查看星标列表](https://github.com/enzel-create/financial-management-game/stargazers)。</sub>
+
+<a id="contribute"></a>
+## 👋 欢迎贡献 · Contribute
+
+无论你是玩家、设计师、翻译者还是开发者，都欢迎一起把游戏做得更好。一次清晰的问题反馈，一段更自然的翻译，或一次有依据的平衡性建议，都有价值。
+
+Players, designers, translators and developers are welcome. You can contribute through bug reports, playtesting, clearer translations, interface improvements and focused code changes.
+
+| 参与方式 · How to help | 从这里开始 · Start here |
+| --- | --- |
+| 🐛 报告问题 · Report a bug | [提交 Issue](https://github.com/enzel-create/financial-management-game/issues/new)，说明操作步骤、预期和实际结果。 |
+| 💡 玩法建议 · Suggest improvements | [发起建议](https://github.com/enzel-create/financial-management-game/issues/new)，描述场景和希望改善的体验。 |
+| 🌍 翻译与界面 · Improve translations and UI | [阅读贡献指南](CONTRIBUTING.md)，附上具体文字或界面位置。 |
+| 🛠️ 代码贡献 · Contribute code | [查看 Pull Requests](https://github.com/enzel-create/financial-management-game/pulls)，提交范围明确、经过验证的修改。 |
+
+**准备开始？[阅读 CONTRIBUTING.md →](CONTRIBUTING.md)**
+
+## ❤️ 感谢贡献者 · Contributors
+
+感谢每一位参与改进游戏的人。下面展示的是 GitHub 记录的代码贡献者；也欢迎通过 Issue 分享试玩反馈和想法。
+
+Thank you to everyone improving the game. The image below reflects GitHub's recorded code contributors; playtest feedback and ideas are welcome too.
+
+[![Financial Management Game contributors](https://contrib.rocks/image?repo=enzel-create/financial-management-game)](https://github.com/enzel-create/financial-management-game/graphs/contributors)
+
+<sub>头像墙由 contrib.rocks 生成，可能有缓存延迟。[查看完整贡献记录](https://github.com/enzel-create/financial-management-game/graphs/contributors)。</sub>
