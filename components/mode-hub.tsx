@@ -13,7 +13,7 @@ const names: Record<string,string[]> = {
     cash:['老板，回款呢？','Cash Crunch'], story:['蓝图之外','Beyond the Blueprint']
 };
 const descriptions: Record<string,string[]> = {
-    free:['独自创业或与朋友合伙经营。买地开发、承接工程，把每一年的积累带进下一年。','Build a company alone or with friends. Develop land and win contracts year after year.'],
+    free:['同一张地图上各开公司，买地、竞标、互相发包。也能合伙经营或单人创业。','Run separate companies on a shared map. Bid, develop and hire your friends, or play solo.'],
     multi:['与朋友组队，和其他公司同场竞标。每家公司由 1 到 4 名玩家经营。','Compete for sealed bids with friends. Run each company solo or with up to three partners.'],
     cash:['手握 48 万美元，面对三份合同。赶在资金耗尽前，收回第一笔工程款。','Three contracts and $480,000. Get paid before you run out of working capital.']
 };
@@ -83,7 +83,7 @@ export function ModeHub({solo,network}:{solo:Solo;network?:React.ReactNode}) {
                 <article key={key} className="mode-card"><Scene kind={key}/>
                     <div className="mode-copy"><span className="mode-label">{zh?names[key][1]:({free:'Solo & shared career',multi:'Online multiplayer',cash:'Solo challenge'} as any)[key]}</span>
                         <h2>{names[key][lang]}</h2><p>{descriptions[key][lang]}</p>
-                        <button className="primary" onClick={()=>go(key as 'free'|'multi'|'cash')}>{zh?({free:'经营公司',multi:'进入联机大厅',cash:'挑战回款'} as any)[key]:({free:'Run a company',multi:'Enter lobby',cash:'Take the challenge'} as any)[key]}</button>
+                        <button className="primary" onClick={()=>go(key as 'free'|'multi'|'cash')}>{zh?({free:'长期经营 · 城市大厅',multi:'进入联机大厅',cash:'挑战回款'} as any)[key]:({free:'Career & city lobby',multi:'Enter lobby',cash:'Take the challenge'} as any)[key]}</button>
                     </div>
                 </article>)}</div>
         </> : <>

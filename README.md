@@ -57,12 +57,14 @@ Vacant land is available for development. New builds progress through excavation
 
 ## 🏗️ 合伙经营与地产开发 · Shared careers and development
 
-打开 **建筑王朝 → 经营公司 → 多人长期经营**，填写公司名和昵称。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理可开始或暂停时钟。现实 30 天为一个经营年，每小时推进一次。离线时间在下次访问时补算，年末自动结转。联机进度独立保存在服务器，请用原浏览器返回。
+打开 **建筑王朝 → [长期经营 · 城市大厅](https://financial-management-game.enzel541168.chatgpt.site/?cities=1)**。选择「在这里开公司」入驻已开局的地图，或创建新城市。每城最多 12 家玩家公司，每家 1–4 人。各自拥有资金、岗位、土地和设备，共用城市时钟、工程市场和地图。
+
+新建城市默认凭城市码或同城链接入驻。勾选公开选项后，城市会在大厅展示并开始计时。已有联机城市继续保留原进度，主办公司总经理可以在「同城联机」里随时更改大厅可见性。隐藏仅停止展示，原城市码仍然有效。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理可开始或暂停时钟。现实 30 天为一个经营年，每小时推进一次。离线时间在下次访问时补算，年末自动结转。联机进度独立保存在服务器，请用原浏览器返回。
 
 单人和联机长期经营共用同一套发标规则。每年把 300 份项目随机打乱，从第一批起按顺序抽取，每份等概率且年内不重复。项目不按难度分阶段解锁，投标仍需满足资质、资金和施工队要求。
 
 - **成员邀请链接** 用于同一家公司，最多 4 人共享公司账户。总经理可以更新邀请。更换总经理后旧邀请失效。
-- **同城链接** 用于另开一家独立公司，朋友可以用自己的资金和施工队竞标。
+- **同城联机 → 复制同城链接** 让朋友在同一张地图上开独立公司。点击同城公司名下的地块编号，可直接定位其地块和招标。
 - **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，长期经营在 45 小时后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 小时收一次租金，停租后仍可出售。
 
 ### 长期经营的专业和设备 · Career specialties and equipment
@@ -83,7 +85,7 @@ Operations managers can dispatch, move and recall equipment. Each site gets at m
 
 In shared careers, open **Management → Change players**. A general manager can hand over any seat, including their own, even at capacity or at year-end. Privately share the one-use link. It expires after 30 minutes and can be cancelled. The current player keeps access until someone accepts. **Remove** immediately revokes another member's access and redistributes duties. Use a new team invitation to refill the vacancy.
 
-Open **Construction Dynasty → Run a company → Shared career**. Invite up to three partners through Management or send the city link to independent builders. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
+Open **Construction Dynasty → [Career & city lobby](https://financial-management-game.enzel541168.chatgpt.site/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
 
 Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a sealed tender (45 hours in careers, 45 seconds in short rounds). The lowest qualified contractor gets paid at handover. The developer keeps the property and can sell to the market or collect rent every 60 hours in careers or every 60 seconds in short rounds. In careers, property, work in progress and leases continue across years.
 
@@ -139,6 +141,7 @@ node node_modules/typescript/bin/tsc --noEmit --incremental false
 # With the local development server running:
 node tests/integration/local-api.mjs
 node tests/integration/career.mjs
+node tests/integration/city-lobby.mjs
 node tests/integration/handover.mjs
 pnpm build
 ```

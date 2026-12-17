@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import Institutions from './institutions';
 import SpecialtySavings from './specialty-savings';
 import { SiteEquipment } from './fleet';
-import { Truck, Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
+import { CityNetwork } from './city-network';
+import { Globe2, Truck, Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
 import { DevelopmentPanel, Portfolio } from './development';
 import { mapProjects, Viewport } from './city-map';
 import { cityPlan, completion, districtName, ringsFor, siteLabel, stageOf, workKind } from '../lib/city-sites.mjs';
@@ -186,6 +187,7 @@ export default function CityDesk(props:any){
         else{setFolded(false);setChoice(id);}
     }
     const actions:[string,string,typeof Activity][]=[];
+    if(me&&isCareer(state))actions.push(['network',c('同城联机','City network'),Globe2]);
     if(s)actions.push(['goals',c('经营目标','Objectives'),Target]);
     if(state.host)actions.push(['host',c('房间控制','Room controls'),Settings2]);
     if(me)actions.push(['company',c('我的公司','Company'),Building2]);
@@ -255,7 +257,7 @@ export default function CityDesk(props:any){
                 aria-label={folded?c('展开项目栏','Show inspector'):c('收起项目栏','Hide inspector')} onClick={()=>setFolded(!folded)}>
                 <ChevronRight size={18}/>{folded&&<span>{active?.site||c('项目','Site')}</span>}
             </button>
-            <div className="desk-city"><ScanLine size={17}/>{c('云湾市','Cloud Bay')}<span>{c('拖动平移 · 滚轮缩放 · 右键旋转','Drag · Scroll · Right-drag to orbit')}</span></div>
+            <div className="desk-city"><ScanLine size={17}/>{c('云湾市','Cloud Bay')}{state.career&&' · '+state.code+' · '+state.teams.filter((t:any)=>!t.bot).length+c(' 家玩家公司',' firms')}<span>{c('拖动平移 · 滚轮缩放 · 右键旋转','Drag · Scroll · Right-drag to orbit')}</span></div>
         </div>
         <aside id="map-inspector" className="desk-side" key={(active?.project.id||'none')+':'+active?.project.state}>
             <div className="desk-select"><HardHat size={19}/><select aria-label={c('选取项目','Select site')} value={active?.project.id||''} onChange={e=>focus(e.target.value)}>
@@ -268,6 +270,7 @@ export default function CityDesk(props:any){
         {sheet&&<div className="desk-shade" onClick={close}>
             <div key={tab} className="desk-sheet" role="dialog" aria-label={sheet[1]} onClick={e=>e.stopPropagation()}>
                 <div className="desk-sheet-head"><b>{sheet[1]}</b><button onClick={close} aria-label={c('返回地图','Back to map')}><X size={19}/></button></div>
+                {tab==='network'&&<CityNetwork {...{state,language,visit,setTab,solo,world}} act={props.act} busy={props.busy}/>}
                 {tab==='fleet'&&<Institutions state={state} language={language} busy={props.busy} act={props.act} fleetOnly/>}
                 {tab==='estate'&&<Portfolio state={state} language={language} visit={visit} showLand={()=>{close();apply('land');}}/>}
                 {children}

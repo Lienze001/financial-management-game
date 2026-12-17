@@ -57,3 +57,39 @@
 .seat-confirm strong{color:var(--accent)}
 .seat-confirm .danger{color:var(--rust)}
 .seat-confirm p{font-size:13px;margin:8px 0 12px}
+
+/* Long-running cities are separate from the short match lobby. */
+.city-switch,.city-row,.city-label,.city-list button,.city-item a,.city-empty,.city-sites,.city-choice,.city-network .network-invites button{display:flex;align-items:center;gap:10px}
+.city-switch,.city-row{justify-content:space-between;flex-wrap:wrap}
+.city-switch{width:100%;text-align:left;margin:0 0 20px;color:var(--accent);font-size:1rem}
+.city-network p,.city-list,.city-network .network-form label,.city-choice{font-size:1rem}
+.city-network h3{font-size:1.1rem;line-height:1.45}
+.city-network .career-options{margin-top:18px}
+.city-network .career-options button,.city-list button,.city-network .network-form button,.city-network .network-invites button,.city-network .city-row button{font-size:.94rem}
+.city-network .city-choice input{width:18px;height:18px;margin:0;accent-color:var(--accent);flex:none}
+.city-choice{padding:14px;background:var(--bg);border-radius:9px}
+.city-list{margin-top:20px;padding:18px 20px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.city-list h3,.city-empty p,.city-visibility p{margin:0}
+.city-label{flex-wrap:wrap;gap:8px}
+.city-label svg,.city-label small,.city-item a,.city-empty>svg{color:var(--accent)}
+.city-label small{background:var(--tint);border-radius:6px;padding:2px 7px}
+.city-item,.city-empty,.city-invite-line,.city-visibility,.city-clock{border-top:1px solid var(--line);margin-top:12px;padding:14px 0 3px}
+.city-empty{gap:16px;flex-wrap:wrap}
+.city-empty>div{flex:1;min-width:min(220px,100%)}
+.city-item a{text-decoration:none;font-weight:650}
+.city-list article:last-of-type,.city-network .city-visibility{padding-bottom:12px}
+.city-clock{padding:10px 12px;border-radius:9px;background:var(--tint);border:0}
+.city-sites{flex-wrap:wrap;justify-content:flex-end;max-width:58%}
+.city-sites button{display:flex;align-items:center;gap:4px;padding:7px 10px}
+.city-saves{max-height:225px;overflow:auto}
+.city-invite-line span,.city-sites span,.city-switch span,.city-visibility p{font-size:.91rem;color:var(--muted)}
+.city-visibility>div{flex:1;min-width:min(100%,240px)}
+.city-network .network-form button{flex-wrap:wrap}
+@media(max-width:650px){
+    .city-list{padding:14px}
+    .city-label{width:100%}
+    .city-sites{max-width:100%;justify-content:flex-start}
+    .city-list .city-item button,.city-empty button{width:100%;justify-content:center}
+    .city-network .career-options{display:grid;grid-template-columns:1fr 1fr}
+    .city-network .career-options button{min-height:44px}
+}
