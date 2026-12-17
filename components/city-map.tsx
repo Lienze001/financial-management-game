@@ -1,3 +1,4 @@
+import { isCareer, timeLeft } from '../lib/calendar.mjs';
 
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -47,7 +48,6 @@ const dictionary:Record<string,string[]> = {
     view:['3D 地图','3D map','Mapa 3D','Carte 3D','3D मानचित्र'],
 };
 const langIndex=(lang:string)=>['zh','en','es','fr','hi'].includes(lang)?cityLang(lang):1;
-const sec=(n:number)=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 type Camera=typeof initialCamera;
 type Mark={site:string; lot:any; project:any};
 type Focus={id:string, serial:number};
@@ -289,7 +289,7 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
                 const title=siteLabel(site,lang)+' · '+translate(p.name,lang);
                 return <button key={site} type="button" className={'city-pin pin-'+status(p)+(current?' current':'')+(pos.mini?' mini':'')}
                     style={{left:pos.x,top:pos.y}} aria-label={title} title={title} aria-pressed={current} onClick={()=>select(p.id)}>
-                    {!pos.mini && <>{site}{current&&<span>{p.state==='open'?sec(Math.max(0,p.closes-(p.mapTime||0))):p.state==='building'?completion(p)+'%':t(p.state)}</span>}</>}
+                    {!pos.mini && <>{site}{current&&<span>{p.state==='open'?timeLeft(p,p.closes-(p.mapTime||0),lang):p.state==='building'?completion(p)+'%':t(p.state)}</span>}</>}
                 </button>;
             })}
             {overview&&<Overview {...{items,rings,active,view,select,lang,buyable}} jump={(x:number,z:number)=>move({...camera,x,z})}/>}
@@ -302,7 +302,7 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
 export function mapProjects(state:any,city:Controller):Mark[]{
     const items=state.projects.map((p:any)=>{
         const site=city.sites.get(p.id);
-        return {site,lot:lotAt(site),project:{...p,mapTime:state.time}};
+        return {site,lot:lotAt(site),project:{...p,mapTime:state.time,career:isCareer(state)?{minutes:(state.career||state.solo).minutes}:undefined}};
     }).filter((m:Mark)=>!!m.lot);
     for(const d of state.properties||[]){
         const linked=items.find((m:Mark)=>m.project.id===d.project);
@@ -375,7 +375,7 @@ export default function CityMap({state,language,city}:{state:any;language:string
                             <div className="city-address"><MapPin size={16}/>{districtName(active.site,language)} · {active.site}</div>
                         </div>
                         <div className="city-facts">
-                            {p.state==='open' && <span>{t('closes')} <strong>{sec(Math.max(0,p.closes-state.time))}</strong></span>}
+                            {p.state==='open' && <span>{t('closes')} <strong>{timeLeft(state,p.closes-state.time,language)}</strong></span>}
                             {p.state==='open' && p.estimate && <span>{t('cost')} <strong>{p.estimate.base}{l===0?' 万':' × $10k'}</strong></span>}
                             {p.state==='open' && p.myBid!=null && <span>{t('bid')} <strong>{p.myBid}{l===0?' 万':' × $10k'}</strong></span>}
                             {contractors && <span>{t('owner')} <strong>{contractors}</strong></span>}

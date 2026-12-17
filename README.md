@@ -26,7 +26,7 @@ No ChatGPT login required · Solo career and scenarios · 1–4 players per comp
 
 ## ✨ 游戏特色 · Highlights
 
-- **Construction Dynasty · 建筑王朝**　用 160 万美元起家，独自或合伙买地建楼、发标与收租。Grow a company alone or with partners across 12-minute years.
+- **Construction Dynasty · 建筑王朝**　用 160 万美元起家，独自或合伙买地建楼、发标与收租。Grow a company alone or with partners across 30-day years.
 - **Bid or Bust · 不中标就破产**　进入联机大厅，和朋友一起投标。Run a business with friends in 15–20 minute rounds.
 - **Cash Crunch · 老板，回款呢？**　用 48 万美元撑过六分钟，在三份合同中拿下并完成至少两份。Collect $750k and finish with at least $480k in net cash.
 
@@ -57,11 +57,13 @@ Vacant land is available for development. New builds progress through excavation
 
 ## 🏗️ 合伙经营与地产开发 · Shared careers and development
 
-打开 **建筑王朝 → 经营公司 → 多人长期经营**，填写公司名和昵称。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理负责开始、暂停和进入下一年。每年 12 分钟，所有人离线后城市暂停。联机进度独立保存在服务器，请用原浏览器返回。
+打开 **建筑王朝 → 经营公司 → 多人长期经营**，填写公司名和昵称。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理可开始或暂停时钟。现实 30 天为一个经营年，每小时推进一次。离线时间在下次访问时补算，年末自动结转。联机进度独立保存在服务器，请用原浏览器返回。
+
+单人和联机长期经营共用同一套发标规则。每年把 300 份项目随机打乱，从第一批起按顺序抽取，每份等概率且年内不重复。项目不按难度分阶段解锁，投标仍需满足资质、资金和施工队要求。
 
 - **成员邀请链接** 用于同一家公司，最多 4 人共享公司账户。总经理可以更新邀请。更换总经理后旧邀请失效。
 - **同城链接** 用于另开一家独立公司，朋友可以用自己的资金和施工队竞标。
-- **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，45 秒后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 秒收一次租金，停租后仍可出售。
+- **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，长期经营在 45 小时后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 小时收一次租金，停租后仍可出售。
 
 ### 随时换人 · Changing players
 
@@ -71,9 +73,9 @@ Vacant land is available for development. New builds progress through excavation
 
 In shared careers, open **Management → Change players**. A general manager can hand over any seat, including their own, even at capacity or at year-end. Privately share the one-use link. It expires after 30 minutes and can be cancelled. The current player keeps access until someone accepts. **Remove** immediately revokes another member's access and redistributes duties. Use a new team invitation to refill the vacancy.
 
-Open **Construction Dynasty → Run a company → Shared career**. Invite up to three partners through Management or send the city link to independent builders. The host general manager controls the clock. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
+Open **Construction Dynasty → Run a company → Shared career**. Invite up to three partners through Management or send the city link to independent builders. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
 
-Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a 45-second sealed tender. The lowest qualified contractor gets paid at handover. The developer keeps the property and can sell to the market or collect rent every 60 game seconds. In careers, property, work in progress and leases continue across years.
+Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a sealed tender (45 hours in careers, 45 seconds in short rounds). The lowest qualified contractor gets paid at handover. The developer keeps the property and can sell to the market or collect rent every 60 hours in careers or every 60 seconds in short rounds. In careers, property, work in progress and leases continue across years.
 
 ## 🎮 游戏预览 · Preview
 
@@ -88,7 +90,7 @@ Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build w
 
 ## How to play
 
-Choose a solo mode to play immediately. Use the clock controls to pause or speed up, then open the market to bid. Save and exit before leaving. Solo saves stay in the current browser and do not sync across devices.
+Choose a solo mode to play immediately. Pause with the clock controls. Speed controls remain available in stories and Cash Crunch. Save and exit before leaving. Solo saves stay in the current browser and do not sync across devices.
 
 **Online multiplayer**
 
@@ -157,7 +159,7 @@ One company starts with **USD 1.6 million (160 game units) and 8 free ability po
 
 General manager: company design, points, upgrades, strategy and role assignments. Project manager: bids, joint bids and market information. Finance manager: budgets, reserves, borrowing and repayment. Operations manager: equipment, construction routines and workforce. All members can read company data. Solo players hold every role; two split general/project and finance/operations; three combine general/operations; four hold one role each. Existing oversized rooms retain their seats, but only the first four have operating roles; new joins are capped at four.
 
-In multiplayer companies, land purchases, construction, tender budgets, property sales, bids (company contract share), loans and equipment purchases at the threshold (default 50 game units), plus any financed equipment purchase, require **another** general or finance manager to approve. Requests reserve no cash and submit no bids; they expire after 120 game seconds. Live conditions are rechecked on approval. Role/threshold changes clear pending requests. Single-player companies act directly. General managers can set the threshold from 10 to 1,000,000. Approved automatic strategic tasks execute as company plans. The shared log retains the last 150 successful actions/requests including earlier years in a shared career.
+In multiplayer companies, land purchases, construction, tender budgets, property sales, bids (company contract share), loans and equipment purchases at the threshold (default 50 game units), plus any financed equipment purchase, require **another** general or finance manager to approve. Requests reserve no cash and submit no bids. They expire after 120 hours in careers or 120 seconds in short rounds. Live conditions are rechecked on approval. Role/threshold changes clear pending requests. Single-player companies act directly. General managers can set the threshold from 10 to 1,000,000. Approved automatic strategic tasks execute as company plans. The shared log retains the last 150 successful actions/requests including earlier years in a shared career.
 
 ## Public room lobby
 

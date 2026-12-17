@@ -1,4 +1,5 @@
 'use client';
+import { isCareer, timeLeft, timeUnit } from '../lib/calendar.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
 import { DevelopmentPanel, Portfolio } from './development';
@@ -48,7 +49,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
     return <div className="site-inspect">
         <div className="desk-line">
             <span className={'desk-tag pin-'+p.state}>{c(...statuses[p.state])}</span>
-            {open?<strong className="site-clock"><Clock3 size={15}/>{clock(p.closes-state.time)}</strong>:<b>{site}</b>}
+            {open?<strong className="site-clock"><Clock3 size={15}/>{timeLeft(state,p.closes-state.time,language)}</strong>:<b>{site}</b>}
         </div>
         <h2>{tr(p.name)}</h2>
         <div className="desk-address"><MapPin size={15}/>{siteLabel(site,language)}<span>{c(...kinds[kind])}</span></div>
@@ -59,7 +60,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
         {open && <>
             <div className="desk-cost">
                 <div>{c('本公司估算','Est. cost')}<b>{est?num(est.base)+unit:'—'}</b></div>
-                <div>{c('预计工期','Duration')}<b>{est?.duration??p.duration}s</b></div>
+                <div>{c('预计工期','Duration')}<b>{est?.duration??p.duration}{timeUnit(state)}</b></div>
                 <div>{c('施工队','Crew')}<b>{p.crewSlots||1}</b></div>
             </div>
             <div className="desk-line"><span>{c('公开金额区间','Published range')}</span><strong>{tr(p.magnitude)}</strong></div>
@@ -95,7 +96,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
             {(building||p.state==='terminated')&&<>
                 <div className="desk-line"><strong>{stage}</strong><strong>{completion(p)}%</strong></div>
                 <div className="progress"><i style={{width:completion(p)+'%'}}/></div>
-                {building&&<p>{p.blocked||p.holdUntil>state.time?c('暂停施工','On hold'):c('剩余工作量','Work remaining')+' '+Math.ceil(p.remaining)+'s'}</p>}
+                {building&&<p>{p.blocked||p.holdUntil>state.time?c('暂停施工','On hold'):c('剩余工作量','Work remaining')+' '+Math.ceil(p.remaining)+timeUnit(state)}</p>}
             </>}
             {p.earned!=null&&p.state==='done'&&<div className="desk-line"><span>{c('项目利润','Project profit')}</span><b>{num(p.earned)}{unit}</b></div>}
             {p.reason&&<p>{tr(p.reason)}</p>}
@@ -107,7 +108,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
             <ProjectGuarantee {...shared}/>
             {!p.developer&&state.jointVersion&&me&&open?<details open={!!(p.myJointBid||p.myJointOffers?.length)}><summary>{c('联合投标','Joint bid')}</summary><JointBid {...shared}/></details>:null}
             <details><summary>{c('招标要求与付款节点','Terms & payments')}</summary>
-                <ProjectContext p={p} language={language}/><ProjectPayments project={p} language={language} time={state.time}/>
+                <ProjectContext state={state} p={p} language={language}/><ProjectPayments state={state} project={p} language={language} time={state.time}/>
             </details>
             {!!p.offers?.length&&<details><summary>{c('开标记录','Bid results')}</summary>{p.offers.map((o:any,i:number)=><p key={i}>{o.name} · {o.amount}<br/>{tr(o.result)}</p>)}</details>}
         </>}
@@ -207,13 +208,13 @@ export default function CityDesk(props:any){
             <div className="desk-time">
                 {me?.distressSeconds>0&&<button className="danger" onClick={()=>setTab('company')}>{c('资金预警','Distress')}</button>}
                 {!s&&!connected&&<b className="negative">{c('连接中断','Offline')}</b>}
-                <span><small>{waiting?c('等主办方开始','Awaiting host'):paused?c('已暂停','Paused'):c('剩余时间','Remaining')}</small>{clock(state.duration-state.time)}</span>
+                <span><small>{waiting?c('等主办方开始','Awaiting host'):paused?c('已暂停','Paused'):isCareer(state)?c('本年剩余','Year left'):c('剩余时间','Remaining')}</small>{timeLeft(state,state.duration-state.time,language)}</span>
                 {state.career&&state.career.manager===me?.id&&<ActionControl actionType="career_clock" className={paused?'primary':''}
                     disabled={props.busy} aria-label={paused?c('开始计时','Run clock'):c('暂停','Pause')} onClick={()=>props.act('career_clock',{stopped:!paused})}>
                     {paused?<Play size={17}/>:<Pause size={17}/>}</ActionControl>}
                 {s&&<>
                     <button className={paused?'primary':''} aria-label={paused?c('开始计时','Run clock'):c('暂停','Pause')} onClick={()=>solo.act('pause')}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>
-                    <select aria-label={c('游戏速度','Speed')} value={solo.speed} onChange={e=>solo.setSpeed(Number(e.target.value))}>{[1,2,4,8].map(n=><option key={n} value={n}>{n}×</option>)}</select>
+                    {s.mode!=='free'&&<select aria-label={c('游戏速度','Speed')} value={solo.speed} onChange={e=>solo.setSpeed(Number(e.target.value))}>{[1,2,4,8].map(n=><option key={n} value={n}>{n}×</option>)}</select>}
                 </>}
                 <div className="desk-settings" ref={settings}>
                     <button aria-label={c('设置与退出','Settings & exit')} aria-expanded={menu} onClick={()=>setMenu(!menu)}><Settings2 size={19}/></button>
@@ -225,10 +226,11 @@ export default function CityDesk(props:any){
             <nav aria-label={c('经营工具','Management')}>
                 {actions.map(([id,name,Icon])=><button key={id} aria-pressed={id===tab} title={name} onClick={()=>setTab(id===tab?'market':id)}><Icon size={17}/><span>{name}</span>{id==='people'&&pending>0&&<b>{pending}</b>}</button>)}
             </nav>
+            {isCareer(state)&&<small className="desk-calendar">{c('现实第 '+(1+Math.floor(state.time/24))+' 天 / 30 天','Day '+(1+Math.floor(state.time/24))+' / 30')} · {paused?c('已暂停','Paused'):c('离线继续','Runs offline')}</small>}
             <div className="desk-index">
                 <div className="desk-line"><b>{c('地块列表','Sites')}</b><strong>{shown.length}</strong></div>
                 <div className="desk-sites">{list.map(({site,project:p})=><button key={site} className={'pin-'+p.state} aria-pressed={site===active?.site} onClick={()=>focus(p.id)}>
-                    <span><i/>{site}<small>{p.state==='open'?clock(p.closes-state.time):p.state==='building'?completion(p)+'%':c(...statuses[p.state])}</small></span>
+                    <span><i/>{site}<small>{p.state==='open'?timeLeft(state,p.closes-state.time,language):p.state==='building'?completion(p)+'%':c(...statuses[p.state])}</small></span>
                     <strong>{p.state==='land'?districtName(site,language):translate(p.name.split(' · ')[0],language)}</strong>
                 </button>)}
                 {!list.length&&<p>{nothing}</p>}</div>

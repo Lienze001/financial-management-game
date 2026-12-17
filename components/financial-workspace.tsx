@@ -1,10 +1,11 @@
 'use client';
+import { intervalCopy, isCareer } from '../lib/calendar.mjs';
 import { ActionControl } from './company-access';
 import { useState } from 'react';
 import { localize, translate } from '../lib/i18n.mjs';
 const fmt = (n: any) => n == null ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export default function FinancialWorkspace({ state, language, busy, act }: any) {
-    const c = (z: string, e: string) => localize(language === 'zh' ? z : e, language);
+    const c = (z: string, e: string) => localize(intervalCopy(state,language === 'zh' ? z : e), language);
     const [selected, setSelected] = useState(''), [tab, setTab] = useState('statements');
     const companies = state.phase === 'finished' ? (state.debrief?.companies || []) : state.host ? (state.participants || []).map((x: any) => x.company) : state.me ? [state.me] : [];
     const company = companies.find((x: any) => x.id === selected) || companies[0];
@@ -45,8 +46,8 @@ export default function FinancialWorkspace({ state, language, busy, act }: any) 
  <p>{c('在建成本无法快速变现，因此本模型从速动资产中剔除它。', 'WIP costs cannot be quickly converted to cash and are excluded from quick assets. ')}</p>
  </>}
  {tab === 'review' && <>
- <h3>{c('本局财务趋势', 'Financial trends within this round')}</h3><DataTable headers={[c('经营分钟', 'Trading minute'), c('现金', 'Cash'), c('收入', 'Revenue'), c('税前利润', 'Pre-tax profit'), c('营运资本', 'Working capital'), c('流动比率', 'Current ratio')]} rows={f.history.map((x: any) => [fmt(x.time / 60), fmt(x.cash), fmt(x.revenue), fmt(x.profit), fmt(x.workingCapital), fmt(x.current)])}/>
- <p>{c('每经营分钟及结束时记录一次。这是同一局内的期间比较，不是五年历史。', 'Recorded each trading minute and at settlement. These are periods within one round, not a five-year history.')}</p>
+ <h3>{c('本局财务趋势', 'Financial trends within this round')}</h3><DataTable headers={[isCareer(state)?c('本年小时数','Hour of year'):c('经营分钟', 'Trading minute'), c('现金', 'Cash'), c('收入', 'Revenue'), c('税前利润', 'Pre-tax profit'), c('营运资本', 'Working capital'), c('流动比率', 'Current ratio')]} rows={f.history.map((x: any) => [fmt(isCareer(state)?x.time:x.time / 60), fmt(x.cash), fmt(x.revenue), fmt(x.profit), fmt(x.workingCapital), fmt(x.current)])}/>
+ <p>{isCareer(state)?c('每 60 小时及年末记录一次。','Recorded every 60 hours and at year end.'):c('每经营分钟及结束时记录一次。这是同一局内的期间比较，不是五年历史。', 'Recorded each trading minute and at settlement. These are periods within one round, not a five-year history.')}</p>
 </>}
  {tab === 'ledger' && <><h3>{c('现金流水与会计含义', 'Cash ledger and accounting meaning')}</h3><p>{c('借款增加现金和负债，不增加收入；还本金不减少利润；工程付款在完工前形成在建成本资产。此表是现金流水，不是完整复式总账。', 'Borrowing increases cash and liabilities, not revenue. Principal repayment is not an expense. Construction payments create WIP before completion. This is a cash ledger, not a full double-entry general ledger.')}</p><DataTable headers={[c('秒', 'Second'), c('事项', 'Event'), c('项目', 'Project'), c('现金变化', 'Cash change'), c('现金余额', 'Cash balance')]} rows={f.ledger.slice(-100).map((e: any) => [e.time, ledgerLabel(e.type, c), e.project || '—', fmt(e.amount), fmt(e.balance)])}/><p className="small">{c('显示最近100笔；完整财务数据包含在赛后导出文件中。', 'Showing the latest 100 entries; complete financial data is included in the debrief export.')}</p></>}
  </>}

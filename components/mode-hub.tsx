@@ -1,3 +1,4 @@
+import { timeLeft } from '../lib/calendar.mjs';
 
 'use client';
 import { useState } from 'react';
@@ -94,12 +95,12 @@ export function ModeHub({solo,network}:{solo:Solo;network?:React.ReactNode}) {
         {(screen==='free'||screen==='cash') && <section className="panel career-entry">
             {screen==='free'&&<h2>{zh?'本机单人经营':'Local solo career'}</h2>}
             {saves[screen] && <>
-                <h2>{screen==='free'?(zh?'第 '+career.year+' 年':'Year '+career.year):'Cash Crunch'} · {saves[screen].finished?(zh?'已结算':'Finished'):clock(saves[screen].time)}</h2>
+                <h2>{screen==='free'?(zh?'第 '+career.year+' 年':'Year '+career.year):'Cash Crunch'} · {saves[screen].finished?(zh?'已结算':'Finished'):screen==='free'?(zh?'第 '+(1+Math.floor(career.time/24))+' 天 / 30 天':'Day '+(1+Math.floor(career.time/24))+' / 30'):clock(saves[screen].time)}</h2>
                 <Summary company={saves[screen]} zh={zh}/>
                 <button className="primary" onClick={()=>launch(screen,'resume')}>{saves[screen].finished?(zh?'查看结算':'View results'):(zh?'继续经营':'Continue')}</button>
             </>}
             <h2>{screen==='free' ? (zh?'创办新公司':'Start a company') : (zh?'6 分钟，3 份合同':'6 minutes, 3 contracts')}</h2>
-            <p>{screen==='free' ? (zh?'初始现金 160 万美元。每年 12 分钟，与电脑公司竞标。现金、团队能力、设备、债务和未结清的工程逐年延续。':'Start with $1.6M. Compete against a rival in 12-minute years. Keep your cash, skills, equipment, debt and unfinished jobs.') :
+            <p>{screen==='free' ? (zh?'初始现金 160 万美元。现实 30 天过一年，离线照常经营。从第一天起，所有难度的项目都有机会出现。现金、团队能力、设备、债务和未结清的工程逐年延续。':'Start with $1.6M. Each year lasts 30 real days, including time offline. All contracts can appear from day one. Keep your cash, skills, equipment, debt and unfinished jobs.') :
                 (zh?'初始现金 48 万美元，每笔回款额外延迟 30 秒。完工至少 2 项，实际回款达到 75 万，期末净现金不低于 48 万，且不能违约。':'Start with $480k. Payments slip by 30s. Finish 2 jobs, collect $750k and keep $480k in net cash without default.')}</p>
             <div className="start-row">{input}<button className={saves[screen]?'outline':'primary'} onClick={()=>launch(screen,'new',company)}>{screen==='free'?(zh?'创办公司':'Found company'):(zh?'开始新挑战':'New challenge')}</button></div>
         </section>}
@@ -129,7 +130,7 @@ export function ModeHub({solo,network}:{solo:Solo;network?:React.ReactNode}) {
                 </div></article>)}</div>
             <p>{zh?'生存目标 · 12 分钟内完工两份新合同，期末现金至少 10 万美元，权益为正，全程无新增贷款违约。历史背景下的虚构经营情境，数值为游戏设定。':'Survive 12 minutes, deliver 2 new contracts and finish with $100k cash, positive equity and no new defaults. Fictional scenarios inspired by history.'}</p>
         </>}
-        <p className="save-note">{zh?'单人进度自动保存在当前浏览器。切换标签页会暂停计时。':'Solo progress saves in this browser. Switching tabs pauses play.'}</p>
+        <p className="save-note">{zh?'单人存档保存在当前浏览器。建筑王朝开表后离线继续，手动暂停才会停表。故事和回款挑战切换标签页时暂停。':'Solo saves stay in this browser. Careers run offline until paused. Switching tabs pauses stories and Cash Crunch.'}</p>
     </section>;
 }
 
@@ -149,7 +150,7 @@ export function SoloBar({state,solo}:{state:any;solo:Solo}) {
     const fees = (choiceFees as Record<string,number[]>)[s.era];
     const goal = story ? (zh?'新合同完工 ≥ 2 · 现金 ≥ 10 万 · 权益为正 · 无新增违约':'2 new jobs completed · $100k cash · Positive equity · No new defaults')
         : s.mode==='cash' ? (zh?'完工 ≥ 2 · 回款 ≥ 75 万 · 净现金 ≥ 48 万 · 无违约':'2 jobs · $750k receipts · $480k net cash · No default')
-        : (zh?'自由经营 · 年末保留资产、债务和团队，继续下一年':'Free play · Keep your assets, debts and team next year');
+        : (zh?'现实 30 天过一年 · 离线继续，自动跨年，项目难度随机':'30 real days per year · Runs offline with automatic rollover and random tenders');
     return <section className="solo-bar">
         <SaveWarning solo={solo}/>
         <div className="solo-title"><div>
@@ -157,10 +158,10 @@ export function SoloBar({state,solo}:{state:any;solo:Solo}) {
             <h1>{story?s.era+' · '+story.title[lang]:names[s.mode][lang]}</h1>
         </div>
         {!end && <div className="mode-actions">
-            <strong className="solo-clock">{clock(state.duration-state.time)}</strong>
+            <strong className="solo-clock">{timeLeft(state,state.duration-state.time,zh?'zh':'en')}</strong>
             {!s.pending && <>
                 <button className={s.paused?'primary':''} onClick={()=>act('pause')}>{s.paused?(zh?'开始计时':'Run clock'):(zh?'暂停':'Pause')}</button>
-                {[1,2,4,8].map(v=><button key={v} aria-pressed={v===speed} className={v===speed?'outline':''} onClick={()=>setSpeed(v)}>{v}×</button>)}
+                {s.mode!=='free'&&[1,2,4,8].map(v=><button key={v} aria-pressed={v===speed} className={v===speed?'outline':''} onClick={()=>setSpeed(v)}>{v}×</button>)}
             </>}
         </div>}</div>
         <p>{goal}</p>

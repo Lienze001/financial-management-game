@@ -26,7 +26,7 @@ export function CareerEntry({zh,join,busy,invite,saves}:any){
         {saves.map((s:any)=><a key={s.code} className="network-resume" href={'/?career='+s.code}>
             <Building2 size={18}/><b>{s.name}</b> · {s.code}<span>{c('继续经营','Resume')}</span>
         </a>)}
-        <p>{c('和朋友分工经营同一家公司，或在同一座城市分别开公司、互相发包。每年 12 分钟。联网进度独立保存，不会覆盖本机单人存档。','Run a company together or start separate firms in the same city and tender to each other. Each year lasts 12 minutes. Online and solo careers are saved separately.')}</p>
+        <p>{c('和朋友分工经营同一家公司，或在同一座城市分别开公司、互相发包。现实 30 天过一年，离线继续。项目从全库随机抽取，开局就可能遇到大型工程。联网进度独立保存，不会覆盖本机单人存档。','Run a company together or start separate firms in the same city and tender to each other. A year lasts 30 real days, including time offline. Any project can appear from day one. Online and solo careers are saved separately.')}</p>
         <div className="career-options">
             {(['create','team','rival'] as const).map((k,i)=><button type="button" key={k} aria-pressed={mode===k} onClick={()=>setMode(k)}>
                 {[c('创建城市','Create city'),c('加入同一公司','Join company'),c('同城另开公司','Start rival firm')][i]}</button>)}
@@ -124,7 +124,7 @@ export function CareerManagement({state,language,busy,act}:any){
             </div>
         </div>
         {fallback&&(!fallback.includes('#team=')||fallback.endsWith('#team='+career.invite))&&<input aria-label={c('邀请链接','Invitation link')} readOnly value={fallback} onFocus={e=>e.target.select()}/>}
-        <p>{c('主办公司','Host')} · {organizer?.name}　{c('主办公司的总经理控制时间及跨年。所有人离开后计时自动暂停。使用原浏览器返回。','The host general manager controls the clock and year rollover. The city pauses when everyone leaves. Resume in the same browser.')}</p>
+        <p>{c('主办公司','Host')} · {organizer?.name}　{c('主办公司的总经理可开始或暂停计时。每年 30 天，离线照常推进，到期自动跨年。','The host general manager starts or pauses the clock. Each year lasts 30 real days and rolls over automatically, even offline.')}</p>
     </section>;
 }
 

@@ -1,4 +1,5 @@
 'use client';
+import { timeLeft, timeUnit, intervalCopy } from '../lib/calendar.mjs';
 import {useState} from 'react';
 import {Building2, KeyRound, HardHat, Gavel, Check, MapPin, Sprout, ArrowRight} from 'lucide-react';
 import {ActionControl} from './company-access';
@@ -11,10 +12,10 @@ const labels:Record<string,[string,string]>={
     building:['自建施工','Self-build'],ready:['可租售','Ready'],leased:['出租中','Leased'],sold:['已出售','Sold'],halted:['已停工','Halted']
 };
 const title=(plan:string,language:string)=>(PLANS as any)[plan]?.title[language==='zh'?0:1];
-const words=(lang:string)=>(z:string,e:string)=>translate(lang==='zh'?z:e,lang);
+const words=(lang:string,state:any)=>(z:string,e:string)=>translate(intervalCopy(state,lang==='zh'?z:e),lang);
 const value=(n:number)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:any){
-    const c=words(language),me=state.me,{site,lot,project:p}=mark,d=p.property;
+    const c=words(language,state),me=state.me,{site,lot,project:p}=mark,d=p.property;
     const [plan,setPlan]=useState('homes'),[budget,setBudget]=useState(''),[confirm,setConfirm]=useState(false);
     const mine=d&&d.company===me?.id,unit=c(' 万',' × $10k'),cash=(n:number)=>value(n)+unit;
     const company=(id:string)=>state.teams.find((t:any)=>t.id===id)?.name;
@@ -65,7 +66,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
                 {stat(c('自建出售毛利','Self-build margin'),cash(quote.sale-quote.cost-quote.land))}
             </div>
             {stat(c('自建成本','Build cost'),cash(quote.cost))}
-            {stat(c('预计工期','Build time'),quote.seconds+'s')}
+            {stat(c('预计工期','Build time'),quote.seconds+timeUnit(state))}
             {d&&<>
                 <ActionControl actionType="estate_build" className="estate-action primary" disabled={blocked('estate_build')||!canBuild||me.cash<quote.cost}
                     onClick={()=>doIt('estate_build',{plan})}><HardHat size={16}/>{submit(quote.cost,c('自行建造','Build in-house'))}</ActionControl>
@@ -83,13 +84,13 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
         </>}
         {d?.status==='tender'&&<>
             {stat(c('招标上限','Budget cap'),cash(p.limit))}
-            {stat(c('距开标','Closes in'),Math.max(0,p.closes-state.time)+'s')}
+            {stat(c('距开标','Closes in'),timeLeft(state,p.closes-state.time,language))}
             <p>{c('等待其他公司投标。业主不得参与本标。','Waiting for other companies. Owners cannot bid.')}</p>
         </>}
         {['building','contracting','halted'].includes(d?.status)&&<>
             {stat(c('施工进度','Progress'),completion(p)+'%')}
             <div className="progress"><i style={{width:completion(p)+'%'}}/></div>
-            {stat(c('剩余工作量','Work remaining'),Math.ceil(p.remaining)+'s')}
+            {stat(c('剩余工作量','Work remaining'),Math.ceil(p.remaining)+timeUnit(state))}
             <p>{p.blocked?c('承包商资金不足，施工暂停','Contractor short of funds'):c('竣工后业主可决定出售或出租。','The owner can sell or lease at handover.')}</p>
         </>}
         {mine&&state.canDevelop&&['ready','leased'].includes(d.status)&&<>
@@ -100,7 +101,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
                 {stat(c('已收租金','Rent collected'),cash(d.collected))}
             </div>
             {d.status==='leased'?<>
-                {stat(c('下次收租','Next rent'),Math.max(0,d.nextRent-state.time)+'s')}
+                {stat(c('下次收租','Next rent'),timeLeft(state,d.nextRent-state.time,language))}
                 <ActionControl className="estate-action" actionType="estate_vacate" disabled={blocked('estate_vacate')} onClick={()=>doIt('estate_vacate')}>{c('停止出租','End lease')}</ActionControl>
                 <p>{c('停止出租后可出售。未满一期的租金不结算。','End the lease to sell. Partial periods are unpaid.')}</p>
             </>:<>
@@ -119,7 +120,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
 }
 
 export function Portfolio({state,language,visit,showLand}:any){
-    const c=words(language),owned=state.properties.filter((d:any)=>d.company===state.me.id);
+    const c=words(language,state),owned=state.properties.filter((d:any)=>d.company===state.me.id);
     const held=owned.filter((d:any)=>d.status!=='sold');
     const sum=(key:string)=>value(owned.reduce((n:number,d:any)=>n+(d[key]||0),0));
     return <section className="estate-book">
@@ -130,7 +131,7 @@ export function Portfolio({state,language,visit,showLand}:any){
             <span>{c('累计收租','Rent earned')}<strong>{sum('collected')}</strong></span>
         </div>
         <button className="primary estate-action" onClick={showLand}><Sprout size={17}/>{c('在地图上选地','Find vacant land')}</button>
-        <p>{c('金额单位为万美元。买地后可以自建或发标。物业竣工后可直接出售，也可以按经营时间每 60 秒收一次租金。','Amounts in USD 10k. Buy land, build or tender, then sell on delivery or collect rent every 60 game seconds.')}</p>
+        <p>{c('金额单位为万美元。买地后可以自建或发标。物业竣工后可直接出售，也可以按经营时间每 60 秒收一次租金。','Amounts in USD 10k. Buy land, build or tender, then sell on delivery or collect rent every 60 seconds.')}</p>
         {owned.map((d:any)=><button key={d.site} className="estate-entry" onClick={()=>visit(d.site)}>
             <span><b>{title(d.plan,language)||c('待开发地块','Land')}</b><small>{siteLabel(d.site,language)}</small></span>
             <span>{c(...labels[d.status])}</span><ArrowRight size={17}/>

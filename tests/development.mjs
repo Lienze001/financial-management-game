@@ -146,14 +146,15 @@ test('Player tender refunds the cap on failure, awards a sealed contract and pay
     assert.equal(b.review.cash.filter(e=>e.type==='project_receipt').length,1);
     balanced(r,a,b);
 });
-test('Heartbeats share a single clock, idle cities pause and unfinished work survives rollover',()=>{
+test('Heartbeats share a single clock, idle cities advance and unfinished work survives rollover',()=>{
     const {r,a,act,site,advance}=city();
     act('A','career_clock',{stopped:false});
-    tickCareer(r,3500);tickCareer(r,3500);
+    const hr=3600000;
+    tickCareer(r,1000+2*hr);tickCareer(r,1000+2*hr);
     assert.equal(r.time,2);
-    tickCareer(r,70000);
+    tickCareer(r,1000+5*hr);
     assert.equal(r.time,5);
-    assert.ok(r.career.stopped);
+    assert.equal(r.career.stopped,false);
     advance(700);
     act('A','land_buy',{site});
     act('A','estate_build',{site,plan:'depot',revision:0});

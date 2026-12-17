@@ -1,7 +1,8 @@
 
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { startSolo, chooseStory, stepSolo, playSolo, soloView, companySummary, eras } from '../lib/solo.mjs';
+import { setClock, calendarProgress } from '../lib/calendar.mjs';
+import { syncSoloCalendar, startSolo, chooseStory, stepSolo, playSolo, soloView, companySummary, eras } from '../lib/solo.mjs';
 
 export type Screen = 'home' | 'multi' | 'free' | 'story' | 'cash';
 const slot = (key: string) => 'wmm:v1:' + key;
@@ -11,6 +12,10 @@ function read(key: string) {
     if (!data) return null;
     const game = JSON.parse(data);
     if (keyOf(game) !== key || !game.teams[0]?.id) throw Error('存档无法读取 / Cannot read save');
+    if (key === 'free') {
+        const legacy = game.solo.calendarAt == null;
+        if (syncSoloCalendar(game) || legacy) localStorage.setItem(slot(key), JSON.stringify(game));
+    }
     return game;
 }
 
@@ -22,7 +27,11 @@ export function useSolo(setState: (state:any)=>void, setError:(error:string)=>vo
     const game = useRef<any>(null);
     const zh = language === 'zh';
 
-    function refresh() {
+    function refresh(event?: StorageEvent) {
+        if (event && game.current?.solo.mode === 'free' && event.key === slot('free') && event.newValue) {
+            game.current = read('free');
+            render();
+        }
         const next: Record<string,any> = {};
         for (const key of ['free','cash',...eras]) {
             try {
@@ -46,25 +55,42 @@ export function useSolo(setState: (state:any)=>void, setError:(error:string)=>vo
     useEffect(() => {
         refresh();
         const suspend = () => {
-            if (game.current && document.hidden) {
+            if (game.current?.solo.mode === 'free') {
+                if (!document.hidden) {
+                    if (syncSoloCalendar(game.current)) save();
+                    render();
+                }
+            } else if (game.current && document.hidden) {
                 game.current.solo.paused = true;
                 save(); render();
             }
         };
+        // Career actions and completed hours save immediately. A stale
+        // background tab must never overwrite them while closing.
+        const hide = () => { if (game.current?.solo.mode !== 'free') save(); };
         window.addEventListener('storage', refresh);
         document.addEventListener('visibilitychange', suspend);
-        window.addEventListener('pagehide', save);
+        window.addEventListener('pagehide', hide);
         return () => {
             window.removeEventListener('storage', refresh);
             document.removeEventListener('visibilitychange', suspend);
-            window.removeEventListener('pagehide', save);
+            window.removeEventListener('pagehide', hide);
         };
     }, []);
     useEffect(() => {
+        let minute = -1;
         const timer = setInterval(() => {
             const r = game.current;
             if (!r || document.hidden || r.phase !== 'running' || r.solo.paused || r.solo.pending) return;
             try {
+                if (r.solo.mode === 'free') {
+                    const advanced = syncSoloCalendar(r);
+                    const current = calendarProgress(r.solo);
+                    if (advanced) save();
+                    if (advanced || current !== minute) render();
+                    minute = current;
+                    return;
+                }
                 const before = r.time;
                 stepSolo(r, speed);
                 if (Math.floor(before/5) !== Math.floor(r.time/5) || r.solo.pending || r.phase === 'finished') save();
@@ -100,7 +126,7 @@ export function useSolo(setState: (state:any)=>void, setError:(error:string)=>vo
             const r:any = how === 'resume' ? previous : startSolo(mode, { era:mode === 'story' ? key : '', name, source });
             if (!r) throw Error(zh ? '没有找到存档' : 'Save missing');
             if (how !== 'resume') r.code = 'LOCAL-' + crypto.randomUUID();
-            r.solo.paused = true;
+            if (key !== 'free') r.solo.paused = true;
             const v = soloView(r);
             game.current = r;
             setSpeed(1); setState(v); setError(''); save();
@@ -111,12 +137,24 @@ export function useSolo(setState: (state:any)=>void, setError:(error:string)=>vo
         const r = game.current;
         if (!r) return false;
         try {
-            if (type === 'pause') r.solo.paused = !r.solo.paused;
+            const now = Date.now();
+            const year = r.solo.year;
+            if (syncSoloCalendar(r, now)) {
+                save(); render();
+                if (year !== r.solo.year && type !== 'pause') throw Error(zh ? '已进入新年度，请核对后重试。' : 'A new year has begun. Check the new market and try again.');
+            }
+            if (type === 'pause') {
+                if (r.solo.mode === 'free') setClock(r.solo, !r.solo.paused, now);
+                else r.solo.paused = !r.solo.paused;
+            }
             else if (type === 'choice') chooseStory(r, extra.paid);
             else {
                 const next = structuredClone(r);
                 playSolo(next, type, extra);
-                if (type === 'bid' && !next.time) next.solo.paused = false;
+                if (type === 'bid' && !next.time && next.solo.paused) {
+                    if (next.solo.mode === 'free') setClock(next.solo, false, now);
+                    else next.solo.paused = false;
+                }
                 game.current = next;
             }
             setError(''); save(); render();

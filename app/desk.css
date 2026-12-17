@@ -22,6 +22,7 @@ body:has(.desk-root){overflow:hidden}
 .desk-rail nav button svg{color:var(--muted)}
 .desk-rail nav button[aria-pressed=true],.desk-rail nav button:hover:not(:disabled){background:var(--tint);color:var(--accent)}
 .desk-rail nav button[aria-pressed=true] svg{color:inherit}
+.desk-calendar{font-size:11px;color:var(--muted);padding:12px 10px 0;text-align:center}
 .desk-index{display:flex;flex-direction:column;flex:1;min-height:150px;padding:0 10px 10px}
 .desk-line,.desk-sheet-head{justify-content:space-between;gap:6px}
 .desk-index>.desk-line{font-size:12px;padding:16px 8px 10px;color:var(--muted)}
@@ -98,7 +99,7 @@ body:has(.desk-root){overflow:hidden}
 @media(max-width:940px){
     .desk-root{--rail:62px;--inspector:275px}
     .desk-rail nav button{flex-direction:column;font-size:10px;text-align:center;padding:10px 1px;gap:4px}
-    .desk-index,.desk-metrics span:nth-child(n+3),.desk-city,.desk-brand b{display:none}
+    .desk-calendar,.desk-index,.desk-metrics span:nth-child(n+3),.desk-city,.desk-brand b{display:none}
     .desk-rail nav{border:0;padding-inline:2px}.desk-id strong{max-width:15vw}
     .desk-root ~ .bid-notifications{left:74px}
     .desk-brand svg{width:25px;height:25px}
