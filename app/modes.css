@@ -1,0 +1,84 @@
+
+header:has(.wmm){flex-wrap:wrap}
+.brand.wmm{font-family:system-ui,sans-serif;font-size:clamp(1.25rem,2.3vw,1.65rem);letter-spacing:-.055em;line-height:1.15}
+header:has(.wmm) .headerRight{flex-wrap:wrap;max-width:100%;justify-content:flex-end}
+.mode-hub,.solo-bar{font-size:1rem;line-height:1.55}
+.mode-hub button,.solo-bar button,.mode-actions button,.headerRight button{font-size:.9rem}
+.mode-intro{margin:0 0 clamp(1.5rem,3vw,2.35rem)}
+.mode-intro h1,.solo-title h1{margin:0 0 .55rem;line-height:1.12;font-size:clamp(2.5rem,5.1vw,4.35rem);letter-spacing:-.045em}
+.mode-intro p,.mode-card p,.story-heading>span:last-child,.solo-bar p,.mode-hub p{color:var(--muted);line-height:1.7}
+.mode-intro p{font-size:clamp(1rem,1.65vw,1.22rem);margin:0}
+.mode-grid{display:grid;gap:1.2rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mode-card,.story-entry,.story-beat{background:var(--panel);border-radius:15px;border:1px solid var(--line);overflow:hidden}
+.mode-card{display:flex;flex-direction:column}
+.mode-scene{width:100%;height:auto;display:block;aspect-ratio:400/174}
+.mode-copy{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(1.1rem,2.15vw,1.8rem);flex:1}
+.mode-label{color:var(--accent);font-weight:700;display:block;letter-spacing:.075em;text-transform:uppercase;font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}
+.mode-copy h2,.mode-hub h2,.story-heading strong{font-size:clamp(1.35rem,2.15vw,1.85rem);margin:.36rem 0 .25rem;letter-spacing:-.035em;line-height:1.32}
+.mode-copy p{margin:.45rem 0 1.5rem;flex:1}
+.mode-copy button{width:100%;padding:.8rem;overflow-wrap:anywhere}
+.mode-copy button+button{margin-top:.6rem}
+.story-entry{margin-top:1.2rem;display:flex;gap:1.5rem;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:1.5rem clamp(1.1rem,2.15vw,1.8rem);background-image:linear-gradient(90deg,var(--panel) 24%,transparent 80%),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(0deg,var(--line) 1px,transparent 1px);background-size:auto,38px 38px,38px 38px}
+.story-entry:hover:not(:disabled){border-color:var(--accent)}
+.story-heading{display:grid;gap:.12rem;font-size:1rem}
+.timeline-ink{font:800 clamp(1.1rem,2.2vw,1.8rem) system-ui;letter-spacing:-.05em;color:var(--muted)}
+.story-cta{color:var(--accent);padding:.75rem 1.6rem;background:var(--panel);border:1px solid var(--accent);border-radius:7px;text-align:center;font-size:.96rem;font-weight:bold}
+.mode-actions,.start-row,.company-snapshot,.solo-title,.decision-log{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.mode-back,.career-entry,.origin{margin:0 0 1.5rem}
+.career-entry h2:not(:first-child){margin-top:1.75rem}
+.mode-hub .start-row{align-items:end;gap:1rem;margin:1.25rem 0 .5rem}
+.company-name{width:min(100%,26rem);font-size:1rem;margin:0;display:grid;gap:.4rem}
+.company-name input{font-size:1rem;margin:0}
+.company-snapshot{gap:.6rem 1.5rem;margin:.9rem 0 1.2rem;font-size:1rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.company-snapshot strong,.saved-room{color:var(--accent)}
+.saved-room{display:inline-block;margin-bottom:1.25rem}
+.year{font:850 clamp(2.8rem,5.2vw,4.5rem)/1.1 system-ui;color:var(--accent);letter-spacing:-.075em}
+.era{border-top:4px solid var(--accent)}
+.era:nth-child(2){border-top-color:var(--rust)}
+.era:nth-child(2) .year{color:var(--rust)}
+.era:last-child{border-top-color:var(--muted)}
+.era:last-child .year{color:var(--muted)}
+.mode-hub .save-note{font-size:.91rem;margin-top:1.2rem}
+.solo-title{justify-content:space-between}
+.solo-title h1{margin:.35rem 0 0;font-size:clamp(1.8rem,3vw,2.7rem)}
+.solo-bar{margin-bottom:1.5rem}
+.solo-clock{font:750 2rem/1.1 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.solo-bar .mode-actions button{padding:.6rem .9rem}
+.solo-bar p{margin:.65rem 0}
+.story-beat{padding:clamp(1.2rem,3.3vw,2.6rem);margin:1.25rem 0}
+.story-beat h2{font-size:clamp(1.25rem,2.2vw,1.75rem);max-width:44em;line-height:1.6;margin:.8rem 0}
+.story-beat .mode-actions{margin-top:1.5rem;align-items:stretch}
+.solo-bar .story-beat button{font-size:1rem;padding:.9rem 1.15rem}
+.decision-log{font-size:.9rem;gap:.45rem 1.2rem;border-left:3px solid var(--accent);padding-left:.85rem}
+.solo-bar .solo-tip{font-size:.92rem}
+.price-options{gap:.4rem;margin:.85rem 0}
+.price-options button{padding:.4rem .55rem}
+@media(max-width:900px){
+ .mode-grid{gap:.7rem}
+ .timeline-ink{display:none}
+ .mode-copy{padding:1rem}
+ .story-entry{margin-top:.75rem}
+ .story-cta{flex-shrink:0}
+}
+@media(max-width:740px){
+ .mode-grid{grid-template-columns:1fr;gap:1rem}
+ .mode-card:not(.era){display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+ .mode-card:not(.era) .mode-scene{height:100%;width:100%;aspect-ratio:auto}
+ .mode-copy{padding:1.3rem}
+ .mode-copy p{margin:.3rem 0 1rem}
+ .story-entry{margin-top:1rem;flex-direction:column;align-items:stretch;gap:1rem}
+ .mode-intro h1{font-size:clamp(1.85rem,8.3vw,3rem)}
+ .mode-hub .story-entry{padding:1.35rem}
+ .mode-actions,.company-snapshot{gap:.6rem}
+ .solo-bar .mode-actions button{padding:.55rem}
+ .solo-bar .story-beat button{width:100%;text-align:left;padding:.85rem}
+ header:has(.wmm) .headerRight{justify-content:flex-start}
+ .solo-clock{font-size:1.6rem}
+ .company-name{width:100%}
+ .start-row button{width:100%}
+}
+
+@media(max-width:570px){
+ .mode-card:not(.era){display:flex}
+ .mode-card:not(.era) .mode-scene{height:auto;aspect-ratio:400/150}
+}

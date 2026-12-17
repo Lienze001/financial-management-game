@@ -1,10 +1,9 @@
 <div align="center">
 
-# 财务经营游戏
-### Financial Management Game
+# Where's My Money?
 
-**经营一家建筑公司，把每一次决策变成现金流。**<br>
-Build your company. Win contracts. Keep cash flowing.
+**标中了，楼盖好了。钱，什么时候到账？**<br>
+You won the bid. You built it. When do you get paid?
 
 <p>
   <a href="https://financial-management-game.enzel541168.chatgpt.site"><img src="https://img.shields.io/badge/Play-立即开始-2d6a4f?style=for-the-badge" alt="Play online" /></a>
@@ -18,8 +17,8 @@ Build your company. Win contracts. Keep cash flowing.
 [参与贡献 · Contribute](#contribute) ·
 [Star 趋势](#star-history)
 
-无需登录 ChatGPT · 每家公司 1–4 人 · 每局 15–20 分钟<br>
-No ChatGPT login required · 1–4 players per company · 15–20 minute rounds
+无需登录 ChatGPT · 单人经营与历史挑战 · 联机每家公司 1–4 人<br>
+No ChatGPT login required · Solo career and scenarios · 1–4 players per company online
 
 </div>
 
@@ -27,7 +26,15 @@ No ChatGPT login required · 1–4 players per company · 15–20 minute rounds
 
 ## ✨ 游戏特色 · Highlights
 
-从公开大厅加入竞争，与队友分工经营。投标、设备、融资和团队状态会共同影响公司的未来。
+- **Construction Dynasty · 建筑王朝**　从 160 万美元起步，逐年经营一家建筑公司。Grow a company across 12-minute years.
+- **Bid or Bust · 不中标就破产**　进入联机大厅，和朋友一起投标。Run a business with friends in 15–20 minute rounds.
+- **Cash Crunch · 老板，回款呢？**　用 48 万美元撑过六分钟，在三份合同中拿下并完成至少两份。Collect $750k and finish with at least $480k in net cash.
+
+### Beyond the Blueprint · 蓝图之外
+
+带自己的建筑王朝公司去经历 1973 年油价风暴、2008 年信贷寒冬或 2020 年供应中断。现有债务、设备、团队和未结清的工程一同带入。每个年代单独保存，原公司不受影响。
+
+Take a copy of your career company into a fictional crisis inspired by 1973, 2008 or 2020. Deliver two new contracts, keep $100k in cash and positive equity, and avoid new defaults. Each era has a separate save in this browser.
 
 | | 你可以做什么 · What you can do |
 | --- | --- |
@@ -51,13 +58,17 @@ No ChatGPT login required · 1–4 players per company · 15–20 minute rounds
 
 ## How to play
 
-1. One person creates a 15, 18 or 20 minute room and shares its room code. Invite 2–12 companies; bots can fill empty seats.
+Choose a solo mode to play immediately. Use the clock controls to pause or speed up, then open the market to bid. Save and exit before leaving. Solo saves stay in the current browser and do not sync across devices.
+
+**Online multiplayer**
+
+1. Open **Bid or Bust**. One person creates a 15, 18 or 20 minute room and shares its room code. Invite 2–12 companies; bots can fill empty seats.
 2. Teammates enter the same company name to share one business. Each company has 1–4 members sharing $1.6 million and 8 free ability points; resources do not increase with headcount. Each person completes the guide and confirms readiness. Roles divide strategy, bidding, finance and operations; smaller teams combine roles. The general manager can reassign roles.
 3. Allocate capabilities, plan a budget and bid. Contracts consume crews and cash before all customer payments arrive.
 4. Open **Bank, surety & equipment market** to obtain working capital or equipment financing, buy new/used assets, list your equipment, and track bonds and loans.
 5. Compare operating performance with company health. The finance center explains statements, ratios, budgets and cash movements.
 
-Chinese, English, Spanish, French and Hindi are supported. Amounts use USD 10,000 units. Run your company through a competitive business cycle. All contracts and companies use simulated data.
+New scenarios are available in Chinese and English. Multiplayer also supports Spanish, French and Hindi. Amounts use USD 10,000 units. Run your company through a competitive business cycle. All contracts and companies use simulated data.
 
 ### Three connected institutions
 
@@ -157,6 +168,6 @@ Players, designers, translators and developers are welcome. You can contribute t
 
 Thank you to everyone improving the game. The image below reflects GitHub's recorded code contributors; playtest feedback and ideas are welcome too.
 
-[![Financial Management Game contributors](https://contrib.rocks/image?repo=enzel-create/financial-management-game)](https://github.com/enzel-create/financial-management-game/graphs/contributors)
+[![Where's My Money? contributors](https://contrib.rocks/image?repo=enzel-create/financial-management-game)](https://github.com/enzel-create/financial-management-game/graphs/contributors)
 
 <sub>头像墙由 contrib.rocks 生成，可能有缓存延迟。[查看完整贡献记录](https://github.com/enzel-create/financial-management-game/graphs/contributors)。</sub>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-export const metadata: Metadata = { title: '财务经营游戏', description: '多人联机建筑公司经营模拟：竞标、投资、员工疲劳与财务排名' };
+import './modes.css';
+export const metadata: Metadata = { title: "Where's My Money?", description: '经营建筑公司，参与多人竞标、回款挑战，或带自己的公司穿越历史危机。' };
 export default function RootLayout({ children }: {
     children: React.ReactNode;
 }) { return <html lang="zh-CN"><body>{children}</body></html>; }
