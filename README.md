@@ -47,9 +47,13 @@ Take a copy of your career company into a fictional crisis inspired by 1973, 200
 
 ## 🗺️ 云湾市 · 3D map
 
-在「项目市场」点地块查看标书，或在标书和「我的公司」中点「地图定位」。同一房间的玩家看到相同的地块。施工进度会改变工地模型，完工后能看到建成的设施。
+开市后，点地图上的黄色地块或标记，在右侧输入报价并提交。左侧可管理公司、财务和审批。拖动平移，滚轮或双指缩放，右键拖动旋转。点左下角小地图上的黄点可切换项目。手机上的报价栏位于地图下方。
 
-Open the project market to explore the fictional city of Cloud Bay. Select a marker to view its tender, or choose **Locate** on a contract. Drag to pan, use Shift and drag to orbit, and zoom with the controls or a pinch. Projects keep their location as they move from bidding to construction and completion.
+「空地」显示待开发用地。业主发标后，新建项目从开挖、基础、主体和外立面逐步走向交付。改造与扩建保留原楼。建筑王朝中，完工建筑会留在下一年的城市里。
+
+Cloud Bay is your workspace once trading starts. Select a yellow parcel or pin, enter a price in the inspector and submit a sealed bid. Use the left side for company, finance and approvals. Drag to pan, scroll or pinch to zoom, and right-drag to orbit. Select a yellow point on the overview to jump to another tender. On mobile the inspector sits below the map.
+
+Vacant land awaits future tenders. New builds progress through excavation, foundations, framing and cladding to handover. Retrofits keep the existing building. Completed projects stay on the map between years in Construction Dynasty.
 
 ## 🎮 游戏预览 · Preview
 

@@ -1,0 +1,236 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
+import { mapProjects, Viewport } from './city-map';
+import { cityPlan, completion, districtName, ringsFor, siteLabel, stageOf, workKind } from '../lib/city-sites.mjs';
+import { members, participates } from '../lib/ownership.mjs';
+import { translate } from '../lib/i18n.mjs';
+import { ActionControl } from './company-access';
+import BidFunding from './bid-funding';
+import ProjectGuarantee from './project-guarantee';
+import ProjectContext from './project-context';
+import ProjectCompliance from './project-compliance';
+import ProjectPayments from './project-payments';
+import JointBid from './joint-bid';
+
+const clock=(t:number)=>Math.floor(Math.max(0,t)/60)+':'+String(Math.max(0,Math.floor(t))%60).padStart(2,'0');
+const num=(n:number)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:1});
+const wording=(language:string)=>(zh:string,en:string)=>translate(language==='zh'?zh:en,language);
+const statuses:Record<string,[string,string]>={
+    all:['全部','All'],open:['竞标中','Open'],building:['施工中','Building'],done:['已完工','Completed'],
+    terminated:['已终止','Terminated'],unsold:['未授标','Unawarded'],own:['我的项目','My projects'],land:['空地','Vacant']
+};
+const kinds:Record<string,[string,string]>={
+    new:['新建','New build'],renew:['改造','Retrofit'],expand:['扩建','Expansion'],road:['道路工程','Roadworks'],bridge:['桥梁工程','Bridge works']
+};
+function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any) {
+    const c=wording(language),tr=(s:string)=>translate(s,language);
+    const {project:p,site}=mark,me=state.me;
+    const {id,estimate:est}=p, open=p.state==='open', building=p.state==='building';
+    const amount=bids[id]??p.myBid??'', unit=c('万',' × $10k');
+    const change=(value:string)=>setBids((old:any)=>({...old,[id]:value}));
+    const used=me?.crewUsed??state.projects.filter((q:any)=>q.state==='building'&&participates(q,me?.id)).length;
+    const locked=busy||me?.bankrupt||state.phase!=='running';
+    const reason=!me?c('主持人只可查看公开信息','Host view · Public data only'):
+        me.bankrupt?c('公司已停业','Company closed'):state.phase==='paused'?c('主持人已暂停比赛','Paused by host'):
+        !me.permissions?.includes('bid')?c('请由项目经理报价','Project manager access required'):
+        p.eligible===false?c('未达到独立投标条件，请查看招标要求','Check tender requirements for eligibility'):
+        me.restUntil>state.time?c('全员休息中','Crew resting'):
+        used+(p.crewSlots||1)>1+me.levels.crew?c('可用施工队不足','No available crew'):'';
+    const contractor=p.contractor||(p.owner?members(p).map((m:any)=>state.teams.find((t:any)=>t.id===m.id)?.name).filter(Boolean).join(' + '):'');
+    const shared={state,language,busy,act,p};
+    const next=<button className="desk-next" onClick={goOpen}>{c('查看在招项目','Browse open tenders')}<ChevronRight size={16}/></button>;
+    if(p.state==='land')return <div className="site-inspect">
+        <span className="desk-tag pin-land"><Sprout size={16}/>{c('待开发','Undeveloped')}</span>
+        <h2>{siteLabel(site,language)}</h2>
+        <p>{c('这里还没有建设计划。业主发布新建项目时，地块会出现黄色标记。','No development scheduled. A yellow marker appears when an owner opens a tender.')}</p>{next}
+    </div>;
+    const kind=workKind(p);
+    const stage=kind==='new'?[null,c('基坑开挖','Excavation'),c('基础施工','Foundations'),c('主体结构','Structure'),c('外立面施工','Cladding')][stageOf(p)]:c(...kinds[kind]);
+    return <div className="site-inspect">
+        <div className="desk-line">
+            <span className={'desk-tag pin-'+p.state}>{c(...statuses[p.state])}</span>
+            {open?<strong className="site-clock"><Clock3 size={15}/>{clock(p.closes-state.time)}</strong>:<b>{site}</b>}
+        </div>
+        <h2>{tr(p.name)}</h2>
+        <div className="desk-address"><MapPin size={15}/>{siteLabel(site,language)}<span>{c(...kinds[kind])}</span></div>
+        {open && <>
+            <div className="desk-cost">
+                <div>{c('本公司估算','Est. cost')}<b>{est?num(est.base)+unit:'—'}</b></div>
+                <div>{c('预计工期','Duration')}<b>{est?.duration??p.duration}s</b></div>
+                <div>{c('施工队','Crew')}<b>{p.crewSlots||1}</b></div>
+            </div>
+            <div className="desk-line"><span>{c('公开金额区间','Published range')}</span><strong>{tr(p.magnitude)}</strong></div>
+            {est&&<div className="desk-line"><span>{c('首笔支出','Up front')}</span><strong>{num(est.initial??est.base)}{unit}</strong></div>}
+            {me&&est&&!p.myJointBid&&!p.myJointOffers?.length&&<form className="desk-quote" onSubmit={e=>{
+                e.preventDefault();
+                if(!reason&&!locked&&amount!=='')act('bid',{project:id,amount});
+            }}>
+                <label htmlFor={'price-'+id}>{c('密封报价（万美元）','Sealed bid (USD 10k)')}</label>
+                <div className="desk-prices">{[1.2,1.38,1.55].map(k=>{
+                    const price=String(Math.ceil(est.base*k));
+                    return <button type="button" key={k} aria-pressed={String(amount)===price} onClick={()=>change(price)}>
+                        +{Math.round((k-1)*100)}% <b>{price}</b></button>;
+                })}</div>
+                <input id={'price-'+id} type="number" inputMode="numeric" required min={p.legacyMin||1} max={p.legacyMax||1000000} step={1}
+                    value={amount} placeholder={c('输入整数报价','Enter a whole number')} onChange={e=>change(e.target.value)}/>
+                <div className="desk-submit">
+                    <ActionControl type="submit" actionType="bid" className="primary" disabled={locked||!!reason||amount===''}><Gavel size={18}/>
+                        {p.myBid!=null?c('修改报价','Update bid'):c('提交投标','Submit bid')}</ActionControl>
+                    {p.myBid!=null&&<ActionControl type="button" actionType="withdraw" disabled={locked} onClick={()=>act('withdraw',{project:id})}>{c('撤回','Withdraw')}</ActionControl>}
+                </div>
+                {p.myBid!=null?<div className="desk-confirm"><Check size={16}/>{c('已提交','Submitted')} {p.myBid}{unit}</div>:
+                    state.solo?.paused&&!state.time&&<small>{c('首次投标后自动开始计时','First bid starts the clock')}</small>}
+            </form>}
+            {reason&&<p className="desk-reason">{reason}</p>}
+            {me&&est&&<details><summary>{c('资金预检与毛利','Funding & margins')}</summary><BidFunding state={state} project={p} language={language} amount={amount}/></details>}
+        </>}
+        {!open&&<>
+            {contractor&&<div className="desk-line"><span>{c('承建方','Contractor')}</span><b>{contractor}</b></div>}
+            {p.archived&&<p>{c('竣工年份','Completed in year')} {p.year}</p>}
+            {p.price!=null&&<div className="desk-line"><span>{c('合同额','Contract')}</span><b>{num(p.price)}{unit}</b></div>}
+            {(building||p.state==='terminated')&&<>
+                <div className="desk-line"><strong>{stage}</strong><strong>{completion(p)}%</strong></div>
+                <div className="progress"><i style={{width:completion(p)+'%'}}/></div>
+                {building&&<p>{p.blocked||p.holdUntil>state.time?c('暂停施工','On hold'):c('剩余工作量','Work remaining')+' '+Math.ceil(p.remaining)+'s'}</p>}
+            </>}
+            {p.earned!=null&&p.state==='done'&&<div className="desk-line"><span>{c('项目利润','Project profit')}</span><b>{num(p.earned)}{unit}</b></div>}
+            {p.reason&&<p>{tr(p.reason)}</p>}
+            {me&&participates(p,me.id)&&<button className="wide" onClick={()=>setTab('company')}>{c('管理公司项目','Manage projects')}</button>}
+            {next}
+        </>}
+        {!p.archived&&<>
+            <ProjectCompliance {...shared}/>
+            <ProjectGuarantee {...shared}/>
+            {state.jointVersion&&me&&open?<details open={!!(p.myJointBid||p.myJointOffers?.length)}><summary>{c('联合投标','Joint bid')}</summary><JointBid {...shared}/></details>:null}
+            <details><summary>{c('招标要求与付款节点','Terms & payments')}</summary>
+                <ProjectContext p={p} language={language}/><ProjectPayments project={p} language={language} time={state.time}/>
+            </details>
+            {!!p.offers?.length&&<details><summary>{c('开标记录','Bid results')}</summary>{p.offers.map((o:any,i:number)=><p key={i}>{o.name} · {o.amount}<br/>{tr(o.result)}</p>)}</details>}
+        </>}
+    </div>;
+}
+
+export default function CityDesk(props:any){
+    const {state,solo,city,tab,setTab,controls,language,children,alert,connected}=props;
+    const c=wording(language),s=state.solo, me=state.me;
+    const world=mapProjects(state,city);
+    const reserved=new Set(world.map(m=>m.site));
+    const land:typeof world=cityPlan(ringsFor(reserved)).filter((l:any)=>l.use==='vacant'&&!reserved.has(l.site))
+        .map((l:any)=>({site:l.site,lot:l,project:{state:'land',id:'land-'+l.site,name:c('待开发地块','Undeveloped parcel')}}));
+    const open=world.filter(m=>m.project.state==='open');
+    const lastSite=useRef('');
+    const [filter,setFilter]=useState('all');
+    const [choice,setChoice]=useState(()=>city.focus.id||open[0]?.project.id||world[0]?.project.id||'');
+    const [request,setRequest]=useState({id:choice,serial:choice?1:0});
+    const [menu,setMenu]=useState(false);
+    const settings=useRef<HTMLDivElement>(null);
+    const close=()=>{setMenu(false);setTab('market');};
+    const matches=(key:string)=>key==='land'?land:world.filter(({project:p})=>key==='all'||
+        (key==='own'?(participates(p,me?.id)||(p.archived&&me&&p.company===me.id)||p.myBid!=null||!!p.myJointBid):p.state===key));
+    const shown=matches(filter);
+    const selected=shown.find(m=>m.project.id===choice);
+    const list=shown.slice().sort((a,b)=>Number(b.project.state==='open')-Number(a.project.state==='open')||
+        (a.project.closes??Infinity)-(b.project.closes??Infinity));
+    const active=selected||list[0];
+    const focus=(id:string)=>{setChoice(id);setRequest(r=>({id,serial:r.serial+1}));};
+    function apply(k:string){
+        setFilter(k);
+        const group=matches(k);
+        // Look around the selected block, and return to it after inspecting the land layer.
+        if(k==='land'&&filter!=='land'&&active){
+            lastSite.current=active.project.id;
+            const dist=(l:any)=>Math.hypot(l.x-active.lot.x,l.z-active.lot.z);
+            group.sort((a,b)=>dist(a.lot)-dist(b.lot));
+        }
+        const target=filter==='land'&&k!=='land'?lastSite.current:choice;
+        const m=group.find(m=>m.project.id===target)||group.find(m=>m.project.state==='open')||group[0];
+        focus(m?.project.id||'');
+    }
+    useEffect(()=>{
+        if(city.focus.serial){setFilter('all');focus(city.focus.id);}
+    },[city.focus.serial]);
+    useEffect(()=>{
+        const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')close();};
+        function outside(e:PointerEvent){if(!settings.current?.contains(e.target as Node))setMenu(false);}
+        document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
+        return ()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside);};
+    },[]);
+    const actions:[string,string,typeof Activity][]=[];
+    if(s)actions.push(['goals',c('经营目标','Objectives'),Target]);
+    if(state.host)actions.push(['host',c('房间控制','Room controls'),Settings2]);
+    if(me)actions.push(['company',c('我的公司','Company'),Building2]);
+    if(me||state.host)actions.push(['finance',c('银行与财务','Finances'),Landmark]);
+    if(!s&&me)actions.push(['people',c('成员与审批','Team & approvals'),Users]);
+    actions.push(['tenders',c('标书档案','Contracts'),ListFilter]);
+    if(state.newsVersion)actions.push(['news',c('市场新闻','News'),Newspaper]);
+    actions.push(['rank',c('排行榜','Rankings'),Trophy],['log',c('市场动态','Activity'),Activity]);
+    const sheet=actions.find(a=>a[0]===tab);
+    const paused=s?s.paused:state.phase==='paused';
+    const title=s?s.mode==='free'?c('第 '+s.year+' 年','Year '+s.year):s.era||c('回款挑战','Cash Crunch'):state.code;
+    const unit=c('万',' × $10k');
+    const pending=me?.approvals?.filter((a:any)=>a.status==='pending'&&a.expiresAt>state.time).length;
+    const nothing=c('暂无匹配项目','No matching sites');
+    return <div className="desk-root">
+        <div className="desk-bar">
+            <div className="desk-brand"><Building2 size={23}/><b>Where's My Money?</b></div>
+            <span className="desk-id">{title}<strong>{me?.name||c('主持人','Host')}</strong></span>
+            {me&&<div className="desk-metrics">
+                <span>{c('可用现金','Cash')}<b>{num(me.cash)}{unit}</b></span>
+                <span>{c('净利润','Net profit')}<b>{num(me.profit)}{unit}</b></span>
+                <span>{c('施工队','Crew')}<b>{me.crewUsed??0} / {1+me.levels.crew}</b></span>
+                <span>{c('疲劳','Fatigue')}<b>{num(me.fatigue)}%</b></span>
+            </div>}
+            <div className="desk-time">
+                {me?.distressSeconds>0&&<button className="danger" onClick={()=>setTab('company')}>{c('资金预警','Distress')}</button>}
+                {!s&&!connected&&<b className="negative">{c('连接中断','Offline')}</b>}
+                <span><small>{paused?c('已暂停','Paused'):c('剩余时间','Remaining')}</small>{clock(state.duration-state.time)}</span>
+                {s&&<>
+                    <button className={paused?'primary':''} aria-label={paused?c('开始计时','Run clock'):c('暂停','Pause')} onClick={()=>solo.act('pause')}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>
+                    <select aria-label={c('游戏速度','Speed')} value={solo.speed} onChange={e=>solo.setSpeed(Number(e.target.value))}>{[1,2,4,8].map(n=><option key={n} value={n}>{n}×</option>)}</select>
+                </>}
+                <div className="desk-settings" ref={settings}>
+                    <button aria-label={c('设置与退出','Settings & exit')} aria-expanded={menu} onClick={()=>setMenu(!menu)}><Settings2 size={19}/></button>
+                    <div className="headerRight" hidden={!menu} onClick={e=>{if((e.target as HTMLElement).closest('button')&&!(e.target as HTMLElement).closest('details'))setMenu(false);}}>{controls}</div>
+                </div>
+            </div>
+        </div>
+        <aside className="desk-rail">
+            <nav aria-label={c('经营工具','Management')}>
+                {actions.map(([id,name,Icon])=><button key={id} aria-pressed={id===tab} title={name} onClick={()=>setTab(id===tab?'market':id)}><Icon size={17}/><span>{name}</span>{id==='people'&&pending>0&&<b>{pending}</b>}</button>)}
+            </nav>
+            <div className="desk-index">
+                <div className="desk-line"><b>{c('地块列表','Sites')}</b><strong>{shown.length}</strong></div>
+                <div className="desk-sites">{list.map(({site,project:p})=><button key={site} className={'pin-'+p.state} aria-pressed={site===active?.site} onClick={()=>focus(p.id)}>
+                    <span><i/>{site}<small>{p.state==='open'?clock(p.closes-state.time):p.state==='building'?completion(p)+'%':c(...statuses[p.state])}</small></span>
+                    <strong>{p.state==='land'?districtName(site,language):translate(p.name.split(' · ')[0],language)}</strong>
+                </button>)}
+                {!list.length&&<p>{nothing}</p>}</div>
+            </div>
+        </aside>
+        <div className="desk-map" id="city-map">
+            <Viewport overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} onSelect={setChoice}/>
+            <div className="desk-filters">{['all','open','building','land','done',...(me?['own']:[])].map(k=>
+                <button key={k} className={'pin-'+k} aria-pressed={filter===k} onClick={()=>apply(k)}>
+                    {k==='all'?<Layers3 size={14}/>:k==='land'?<Sprout size={15}/>:<i/>}{c(...statuses[k])} <b>{matches(k).length}</b>
+                </button>)}
+            </div>
+            <div className="desk-city"><ScanLine size={17}/>{c('云湾市','Cloud Bay')}<span>{c('拖动平移 · 滚轮缩放 · 右键旋转','Drag · Scroll · Right-drag to orbit')}</span></div>
+        </div>
+        <aside className="desk-side" key={(active?.project.id||'none')+':'+active?.project.state}>
+            <div className="desk-select"><HardHat size={19}/><select aria-label={c('选取项目','Select site')} value={active?.project.id||''} onChange={e=>focus(e.target.value)}>
+                {list.map(m=><option key={m.site} value={m.project.id}>{m.site} · {translate(m.project.name.split(' · ')[0],language)}</option>)}
+                {!list.length&&<option>{nothing}</option>}
+            </select></div>
+            {active?<SitePanel mark={active} {...props} goOpen={()=>apply(open.length?'open':'all')}/>:<div className="site-inspect"><h2>{nothing}</h2><button onClick={()=>apply('all')}>{c('查看全部','Show all')}</button></div>}
+            {s?.next!=null&&<div className="desk-future">{c('下一次发标','Next tender')} <strong>{clock(s.next-state.time)}</strong></div>}
+        </aside>
+        {sheet&&<div className="desk-shade" onClick={close}>
+            <div key={tab} className="desk-sheet" role="dialog" aria-label={sheet[1]} onClick={e=>e.stopPropagation()}>
+                <div className="desk-sheet-head"><b>{sheet[1]}</b><button onClick={close} aria-label={c('返回地图','Back to map')}><X size={19}/></button></div>
+                {children}
+            </div>
+        </div>}
+        <div className="desk-alert">{s&&solo.warning&&<div role="alert" className="error">{c('本机存档失败，请检查可用空间。','Cannot save. Check free space.')}</div>}{alert}</div>
+    </div>;
+}
