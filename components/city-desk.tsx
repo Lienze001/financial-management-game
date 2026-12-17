@@ -1,4 +1,5 @@
 'use client';
+import RetenderStatus from './retender-status';
 import { isCareer, timeLeft, timeUnit } from '../lib/calendar.mjs';
 import { useEffect, useRef, useState } from 'react';
 import Institutions from './institutions';
@@ -47,7 +48,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
     const shared={state,language,busy,act,p};
     const next=<button className="desk-next" onClick={goOpen}>{c('查看在招项目','Browse open tenders')}<ChevronRight size={16}/></button>;
     if(p.state==='land'||p.property&&(p.developer===me?.id||p.archived))
-        return <DevelopmentPanel {...{mark,state,language,act,busy,setTab,goOpen}}/>;
+        return <DevelopmentPanel key={site+'-'+(p.property?.lastTender?p.property.revision:'')} {...{mark,state,language,act,busy,setTab,goOpen}}/>;
     const kind=workKind(p);
     const stage=kind==='new'?[null,c('基坑开挖','Excavation'),c('基础施工','Foundations'),c('主体结构','Structure'),c('外立面施工','Cladding')][stageOf(p)]:c(...kinds[kind]);
     return <div className="site-inspect">
@@ -61,6 +62,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
             <strong>{c('业主发标','Developer tender')} · {state.teams.find((t:any)=>t.id===p.developer)?.name}</strong>
             <p>{c('预算上限','Budget cap')} {p.limit}{unit} · {c('最低合格价中标，竣工一次付款。','Lowest qualified bid. Payment at handover.')}</p>
         </div>}
+        <RetenderStatus {...{state,p,language}}/>
         {open && <>
             <div className="desk-cost">
                 <div>{c('本公司估算','Est. cost')}<b>{est?num(est.base,2)+unit:'—'}</b></div>
@@ -150,7 +152,7 @@ export default function CityDesk(props:any){
     useEffect(()=>{
         // A purchase, award or failed tender can change both the ID and layer.
         // Preserve the physical location, including changes made by teammates.
-        const changed=world.find(m=>m.site===priorSite.current&&m.project.property);
+        const changed=world.find(m=>m.site===priorSite.current&&(m.project.property||m.project.rebidOf===choice));
         if(!selected&&changed&&choice){
             setFilter('all');setChoice(changed.project.id);
         }else priorSite.current=active?.site||'';
@@ -240,7 +242,7 @@ export default function CityDesk(props:any){
             <div className="desk-index">
                 <div className="desk-line"><b>{c('地块列表','Sites')}</b><strong>{shown.length}</strong></div>
                 <div className="desk-sites">{list.map(({site,project:p})=><button key={site} className={'pin-'+p.state} aria-pressed={site===active?.site} onClick={()=>focus(p.id)}>
-                    <span><i/>{site}<small>{p.state==='open'?timeLeft(state,p.closes-state.time,language):p.state==='building'?completion(p)+'%':c(...statuses[p.state])}</small></span>
+                    <span><i/>{site}<small>{p.state==='open'?timeLeft(state,p.closes-state.time,language):p.state==='building'?completion(p)+'%':p.rebidAt!=null?c('重招 ','Retry ')+timeLeft(state,p.rebidAt-state.time,language):c(...statuses[p.state])}</small></span>
                     <strong>{p.state==='land'?districtName(site,language):translate(p.name.split(' · ')[0],language)}</strong>
                 </button>)}
                 {!list.length&&<p>{nothing}</p>}</div>

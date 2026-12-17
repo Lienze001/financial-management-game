@@ -290,7 +290,7 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
                 const title=siteLabel(site,lang)+' · '+translate(p.name,lang);
                 return <button key={site} type="button" className={'city-pin pin-'+status(p)+(current?' current':'')+(pos.mini?' mini':'')}
                     style={{left:pos.x,top:pos.y}} aria-label={title} title={title} aria-pressed={current} onClick={()=>select(p.id)}>
-                    {!pos.mini && <>{site}{current&&<span>{p.state==='open'?timeLeft(p,p.closes-(p.mapTime||0),lang):p.state==='building'?completion(p)+'%':t(p.state)}</span>}</>}
+                    {!pos.mini && <>{site}{current&&<span>{p.state==='open'?timeLeft(p,p.closes-(p.mapTime||0),lang):p.state==='building'?completion(p)+'%':p.rebidAt!=null?(lang==='zh'?'重招 ':'Retry ')+timeLeft(p,p.rebidAt-p.mapTime,lang):t(p.state)}</span>}</>}
                 </button>;
             })}
             {overview&&<Overview {...{items,rings,active,view,select,lang,buyable}} jump={(x:number,z:number)=>move({...camera,x,z})}/>}

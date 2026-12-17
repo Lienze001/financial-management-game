@@ -18,7 +18,7 @@ const words=(lang:string,state:any)=>(z:string,e:string)=>translate(intervalCopy
 const value=(n:number)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:any){
     const c=words(language,state),me=state.me,{site,lot,project:p}=mark,d=p.property;
-    const [plan,setPlan]=useState('homes'),[budget,setBudget]=useState(''),[confirm,setConfirm]=useState(false);
+    const [plan,setPlan]=useState<string>(d?.lastTender?.plan||'homes'),[budget,setBudget]=useState(String(d?.lastTender?.cap??'')),[confirm,setConfirm]=useState(false);
     const mine=d&&d.company===me?.id,unit=c(' 万',' × $10k'),cash=(n:number)=>value(n)+unit;
     const company=(id:string)=>state.teams.find((t:any)=>t.id===id)?.name;
     const editable=!!me&&!me.bankrupt&&state.phase==='running'&&!busy;
@@ -44,6 +44,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
         <h2>{title(d?.plan,language)||siteLabel(site,language)}</h2>
         {d?.plan&&<div className="desk-address"><MapPin size={14}/>{siteLabel(site,language)}</div>}
         {d&&stat(d.status==='sold'?c('原业主','Former owner'):c('产权公司','Owner'),company(d.company))}
+        {mine&&d.lastTender&&<p className="estate-hint">{c('上轮流标，托管款已全额退回。可调整预算后重新招标。','No award. Escrow was refunded in full. Review the budget to retender.')}</p>}
         {d?.builder&&stat(c('承建公司','Builder'),company(d.builder))}
         {!d&&stat(c('土地价格','Land price'),cash(landPrice(lot)))}
         {mine&&d.status!=='sold'&&stat(c('已投入成本','Carrying cost'),cash(d.book))}
@@ -82,7 +83,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
                 </label>
                 <p>{c('范围','Range')} {Math.ceil(spec.cost*.85)}–{spec.cost*2} · {c('托管后可用','After escrow')} {cash(me.cash-cap)}</p>
                 <ActionControl actionType="estate_post" className="estate-action" disabled={blocked('estate_post')||cap>me.cash||cap<Math.ceil(spec.cost*.85)||cap>spec.cost*2||!Number.isInteger(cap)}
-                    onClick={()=>doIt('estate_post',{plan,amount:cap})}><Gavel size={16}/>{submit(cap,c('发布招标','Publish tender'))} · {value(cap)}</ActionControl>
+                    onClick={()=>doIt('estate_post',{plan,amount:cap})}><Gavel size={16}/>{submit(cap,d.lastTender?c('重新招标','Retender'):c('发布招标','Publish tender'))} · {value(cap)}</ActionControl>
                 <p>{c('项目经理发标，预算先托管。45 秒后最低合格价中标，差额退回，流标全退。竣工后工程款付给承包商，产权归你。','Project manager posts a funded tender. Lowest qualified bid after 45s wins. Excess or unawarded funds return. Contractor is paid at handover. You keep the property.')}</p>
                 {stopped&&<p className="estate-hint">{stopHint}</p>}
             </>}
