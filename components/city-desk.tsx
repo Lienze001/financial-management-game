@@ -124,6 +124,7 @@ export default function CityDesk(props:any){
     const [choice,setChoice]=useState(()=>city.focus.id||open[0]?.project.id||world[0]?.project.id||'');
     const [request,setRequest]=useState({id:choice,serial:choice?1:0});
     const [menu,setMenu]=useState(false);
+    const [folded,setFolded]=useState(false);
     const settings=useRef<HTMLDivElement>(null);
     const close=()=>{setMenu(false);setTab('market');};
     const matches=(key:string)=>key==='land'?land:world.filter(({project:p})=>key==='all'||
@@ -133,7 +134,7 @@ export default function CityDesk(props:any){
     const list=shown.slice().sort((a,b)=>Number(b.project.state==='open')-Number(a.project.state==='open')||
         (a.project.closes??Infinity)-(b.project.closes??Infinity));
     const active=selected||list[0];
-    const focus=(id:string)=>{setChoice(id);setRequest(r=>({id,serial:r.serial+1}));};
+    const focus=(id:string)=>{setFolded(false);setChoice(id);setRequest(r=>({id,serial:r.serial+1}));};
     function apply(k:string){
         setFilter(k);
         const group=matches(k);
@@ -171,7 +172,7 @@ export default function CityDesk(props:any){
     const unit=c('万',' × $10k');
     const pending=me?.approvals?.filter((a:any)=>a.status==='pending'&&a.expiresAt>state.time).length;
     const nothing=c('暂无匹配项目','No matching sites');
-    return <div className="desk-root">
+    return <div className={'desk-root'+(folded?' desk-folded':'')}>
         <div className="desk-bar">
             <div className="desk-brand"><Building2 size={23}/><b>Where's My Money?</b></div>
             <span className="desk-id">{title}<strong>{me?.name||c('主持人','Host')}</strong></span>
@@ -209,15 +210,19 @@ export default function CityDesk(props:any){
             </div>
         </aside>
         <div className="desk-map" id="city-map">
-            <Viewport overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} onSelect={setChoice}/>
+            <Viewport overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} onSelect={id=>{setFolded(false);setChoice(id);}}/>
             <div className="desk-filters">{['all','open','building','land','done',...(me?['own']:[])].map(k=>
                 <button key={k} className={'pin-'+k} aria-pressed={filter===k} onClick={()=>apply(k)}>
                     {k==='all'?<Layers3 size={14}/>:k==='land'?<Sprout size={15}/>:<i/>}{c(...statuses[k])} <b>{matches(k).length}</b>
                 </button>)}
             </div>
+            <button type="button" className="desk-fold" aria-expanded={!folded} aria-controls="map-inspector"
+                aria-label={folded?c('展开项目栏','Show inspector'):c('收起项目栏','Hide inspector')} onClick={()=>setFolded(!folded)}>
+                <ChevronRight size={18}/>{folded&&<span>{active?.site||c('项目','Site')}</span>}
+            </button>
             <div className="desk-city"><ScanLine size={17}/>{c('云湾市','Cloud Bay')}<span>{c('拖动平移 · 滚轮缩放 · 右键旋转','Drag · Scroll · Right-drag to orbit')}</span></div>
         </div>
-        <aside className="desk-side" key={(active?.project.id||'none')+':'+active?.project.state}>
+        <aside id="map-inspector" className="desk-side" key={(active?.project.id||'none')+':'+active?.project.state}>
             <div className="desk-select"><HardHat size={19}/><select aria-label={c('选取项目','Select site')} value={active?.project.id||''} onChange={e=>focus(e.target.value)}>
                 {list.map(m=><option key={m.site} value={m.project.id}>{m.site} · {translate(m.project.name.split(' · ')[0],language)}</option>)}
                 {!list.length&&<option>{nothing}</option>}
