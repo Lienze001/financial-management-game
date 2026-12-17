@@ -336,7 +336,7 @@ export default function Page() {
         {showGuide&&!state.solo&&!state.career&&<div className="desk-guide">{guide}</div>}
         {rulePanel}
     </CompanyAccessContext.Provider>;
-    return <CompanyAccessContext.Provider value={state?.me}><><BidNotifications state={state} language={language}/><header><a className="brand wmm" href="/" onClick={e=>{if (!session){e.preventDefault();setGuideOpen(false);solo.go()}}}>Where's My Money?</a><div className="headerRight">{state?.projects?.length>0 && !state.solo?.pending && ['paused','running','finished'].includes(state.phase) && city.shortcut}{controls}</div></header><main>{alertPanel}
+    return <CompanyAccessContext.Provider value={state?.me}><><BidNotifications state={state} language={language}/><header><a className="brand wmm" href="/" onClick={e=>{if (!session){e.preventDefault();setGuideOpen(false);solo.go()}}}><img className="wmm-mark" src="/apple-touch-icon.png" alt="" width={40} height={40}/>Where's My Money?</a><div className="headerRight">{state?.projects?.length>0 && !state.solo?.pending && ['paused','running','finished'].includes(state.phase) && city.shortcut}{controls}</div></header><main>{alertPanel}
     {guide}
     {!session && !state?.solo ? <>
         {lostSeat&&solo.screen==='free'&&<div className="panel" role="status">{language==='zh'?'你的席位已交接或访问权限已失效。需要重新加入时，请向总经理索取新邀请。':'Your seat changed or access expired. Ask the general manager for a new invitation to return.'}<button onClick={()=>setLostSeat(false)}>{language==='zh'?'知道了':'Dismiss'}</button></div>}

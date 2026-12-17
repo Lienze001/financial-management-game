@@ -211,7 +211,7 @@ export default function CityDesk(props:any){
     const nothing=c('暂无匹配项目','No matching sites');
     return <div className={'desk-root'+(folded?' desk-folded':'')}>
         <div className="desk-bar">
-            <div className="desk-brand"><Building2 size={23}/><b>Where's My Money?</b></div>
+            <div className="desk-brand"><img className="wmm-mark" src="/apple-touch-icon.png" alt="" width={30} height={30}/><b>Where's My Money?</b></div>
             <span className="desk-id">{title}<strong>{me?.name||c('主持人','Host')}</strong></span>
             {me&&<div className="desk-metrics">
                 <span>{c('可用现金','Cash')}<b>{num(me.cash)}{unit}</b></span>

@@ -102,7 +102,7 @@ body:has(.desk-root){overflow:hidden}
     .desk-calendar,.desk-index,.desk-metrics span:nth-child(n+3),.desk-city,.desk-brand b{display:none}
     .desk-rail nav{border:0;padding-inline:2px}.desk-id strong{max-width:15vw}
     .desk-root ~ .bid-notifications{left:74px}
-    .desk-brand svg{width:25px;height:25px}
+    .desk-brand .wmm-mark{width:26px;height:26px}
     .desk-filters{left:9px;top:9px;max-width:calc(100% - 18px)}
     .desk-map .city-compass{top:59px;left:9px}
 }
