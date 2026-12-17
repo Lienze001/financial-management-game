@@ -1,0 +1,79 @@
+
+.city-shell{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 1.7rem;scroll-margin-top:12px;--site:#e1e9e2;font-size:1rem}
+.city-header,.city-header>div,.city-filters,.city-filters button,.city-status,.city-address,.site-jump,.headerRight .map-shortcut,.city-note,.city-header button,.city-tools{display:flex;align-items:center}
+.city-header,.city-note,.site-jump,.city-facts span{justify-content:space-between}
+.city-header{gap:.8rem;padding:1.05rem 1.25rem .75rem}
+.city-header>div{gap:.72rem}
+.city-header h2,.city-info h3{margin:0;font-size:1.28rem;letter-spacing:-.025em;line-height:1.4}
+.city-header span,.city-note,.city-facts,.city-address,.city-status,.city-chooser select,.city-shell button,button.site-jump{font-size:.89rem}
+.city-header span,.city-note,.city-facts{color:var(--muted)}
+.city-header button{gap:6px;padding:.48rem .63rem}
+.city-shell svg,.map-shortcut svg,.site-jump svg{flex-shrink:0;min-height:0}
+.city-filters{gap:.55rem;overflow-x:auto;scrollbar-width:thin;padding:.22rem 1.25rem .9rem}
+.city-filters button{gap:7px;white-space:nowrap;padding:.37rem .69rem;background:var(--bg);color:var(--muted)}
+.city-filters button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);background:var(--tint)}
+.city-filters b{font-weight:600;font-variant-numeric:tabular-nums}
+.city-filters i,.city-status i{width:9px;height:9px;border-radius:50%;background:var(--site);display:block;box-shadow:0 0 0 1px #102c3038}
+.pin-open{--site:#ffe064}.pin-building{--site:#ff9665}.pin-done{--site:#7de8be}.pin-closed{--site:#ccd0d2}.pin-own{--site:#9ec9ff}
+.city-filters .pin-all i{display:none}
+.city-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,26%);border-block:1px solid var(--line)}
+.city-viewport{position:relative;overflow:hidden;isolation:isolate;min-height:clamp(365px,36vw,485px);background:#59a4b6}
+.city-viewport.big{min-height:clamp(440px,65vh,820px)}
+.city-viewport canvas,.city-cursor{position:absolute;inset:0;display:block;width:100%;height:100%}
+.city-viewport canvas{cursor:grab;touch-action:none;outline-offset:-3px;-webkit-user-select:none;user-select:none}
+.city-viewport canvas:active{cursor:grabbing}
+.city-cursor{pointer-events:none}
+.city-viewport .city-pin{position:absolute;z-index:1;transform:translate(-50%,-50%);border:2px solid #193835;box-shadow:0 3px 8px #172f3f4d;border-radius:7px;line-height:1.12;display:flex;align-items:center;gap:7px;padding:5px 7px;font-size:.86rem;font-weight:800;background:#153330;color:var(--site);font-variant-numeric:tabular-nums;transition:none;white-space:nowrap;letter-spacing:0}
+.city-viewport .city-pin.current,.city-viewport .city-pin:hover{background:var(--site);color:#153330;z-index:3}
+.city-pin.current span{border-left:1px solid #15333070;padding-left:7px}
+.city-viewport .city-pin.mini{border-radius:50%;padding:0;width:15px;height:15px;background:var(--site);z-index:0}
+.city-viewport .city-pin.mini:hover{transform:translate(-50%,-50%) scale(1.4)}
+.city-tools{z-index:4;position:absolute;bottom:12px;right:12px;background:#102b29f5;border-radius:10px;padding:3px;box-shadow:0 2px 10px #102b2940}
+.city-tools button{display:grid;place-items:center;width:38px;height:37px;min-width:0;border:0;color:white;background:none;padding:0}
+.city-tools button:hover:not(:disabled){background:#35574b;color:#dafb81}
+.city-compass{display:grid;gap:2px;place-items:center;position:absolute;left:12px;top:12px;border-radius:50%;height:50px;width:50px;background:#132f2cdd;color:#fff;font:700 12px/1 system-ui;pointer-events:none;padding:5px 0 7px}
+.city-compass span{display:block;width:11px;height:23px;background:linear-gradient(#f47850 50%,#f7f4dd 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.city-unavailable{position:absolute;left:0;right:0;top:40%;padding:1rem;background:var(--bg)}
+.city-info{min-width:0;display:flex;flex-direction:column;gap:1rem;padding:1.2rem;justify-content:flex-start;background:color-mix(in srgb,var(--bg) 42%,var(--panel))}
+.city-info-head,.city-facts{min-width:0;overflow-wrap:anywhere}
+.city-info h3{margin:.52rem 0 .75rem;font-size:1.23rem}
+.city-address{color:var(--accent);gap:.38rem;font-weight:600}
+.city-status{gap:6px;color:var(--muted)}
+.city-chooser{display:block;position:relative;min-width:0;margin:0}
+.city-chooser select{padding:.62rem 2rem .62rem .67rem;margin:0;appearance:none;text-overflow:ellipsis;width:100%;max-width:100%}
+.city-chooser svg{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);pointer-events:none}
+.city-facts{display:grid;gap:.55rem;border-top:1px solid var(--line);padding-top:.8rem}
+.city-facts span{display:flex;align-items:baseline;gap:.6rem}
+.city-facts strong{font-variant-numeric:tabular-nums;color:var(--ink);font-size:1rem;text-align:right}
+.city-info button.primary{margin-top:auto;font-size:1rem}
+.city-note{gap:1rem;padding:.75rem 1.25rem;flex-wrap:wrap}
+.headerRight .map-shortcut{color:var(--accent);gap:6px;font-weight:700}
+button.site-jump{display:flex;flex-wrap:wrap;width:100%;color:var(--accent);padding:.63rem;gap:6px;margin:.65rem 0 1rem;justify-content:flex-start;text-align:left}
+.site-jump span{margin-left:auto;color:var(--muted)}
+.project:has(.site-jump) h3{margin-bottom:.55rem}
+.project[id^="contract-"]{scroll-margin-top:15px}
+.project[id^="contract-"]:focus{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:870px){
+ .city-body{grid-template-columns:1fr}
+ .city-viewport{min-height:clamp(315px,53vw,410px)}
+ .city-info{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:.75rem 1.25rem;align-items:center}
+ .city-info h3{font-size:1.1rem;margin:.22rem 0}
+ .city-chooser{grid-column:1;grid-row:1}.city-info-head{grid-column:1;grid-row:2}.city-facts{grid-column:2;grid-row:2;padding:0;border:0}
+ .city-info button.primary{grid-column:2;grid-row:1;margin:0;padding:.58rem}
+ .city-note span{display:none}
+}
+@media(max-width:560px){
+ .city-info{padding:.9rem;gap:.75rem;grid-template-columns:1fr}
+ .city-info .city-chooser,.city-info .city-info-head,.city-info .city-facts,.city-info button.primary{grid-column:1;grid-row:auto}
+ .city-header{padding:.9rem .75rem .5rem;gap:.3rem}
+ .city-header h2{font-size:1.06rem}
+ .city-header>div{gap:.36rem}
+ .city-header span{display:none}
+ .city-header button{padding:.37rem .42rem}
+ .city-filters{padding:.3rem .75rem .8rem}
+ .city-tools button{width:36px;height:36px}
+ .city-tools{bottom:9px;right:9px}
+ .city-facts{gap:.26rem}
+ .city-note{padding:.65rem .8rem}
+ .city-viewport.big{min-height:56vh}
+}

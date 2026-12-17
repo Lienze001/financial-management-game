@@ -45,6 +45,12 @@ Take a copy of your career company into a fictional crisis inspired by 1973, 200
 | 📊 经营看板 | 查看报表、现金流、预算偏差和公司健康。Track finances and company health. |
 | 🌐 联机体验 | 公开大厅、五种界面语言，以及回款与贷款的不同提示音。Public rooms, five languages and distinct cash alerts. |
 
+## 🗺️ 云湾市 · 3D map
+
+在「项目市场」点地块查看标书，或在标书和「我的公司」中点「地图定位」。同一房间的玩家看到相同的地块。施工进度会改变工地模型，完工后能看到建成的设施。
+
+Open the project market to explore the fictional city of Cloud Bay. Select a marker to view its tender, or choose **Locate** on a contract. Drag to pan, use Shift and drag to orbit, and zoom with the controls or a pinch. Projects keep their location as they move from bidding to construction and completion.
+
 ## 🎮 游戏预览 · Preview
 
 [![银行、担保与设备市场 / Bank, surety and equipment market](docs/screenshots/finance-market.jpg)](https://financial-management-game.enzel541168.chatgpt.site)
