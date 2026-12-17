@@ -1,6 +1,6 @@
 # 参与贡献 · Contributing
 
-欢迎一起改进《财务经营游戏》。玩家反馈、翻译、设计和代码修改都很有帮助。<br>
+欢迎一起改进《Where's My Money?》。玩家反馈、翻译、设计和代码修改都很有帮助。<br>
 We welcome playtesting, bug reports, translations, design improvements and focused code contributions.
 
 ## 提交问题或建议 · Issues
@@ -33,6 +33,7 @@ Choose checks relevant to your change. Documentation-only edits need link, text 
 node --test tests/*.mjs
 node node_modules/typescript/bin/tsc --noEmit --incremental false
 pnpm build
+pnpm build:tencent
 # With a local development server running; never target production:
 node tests/integration/local-api.mjs
 node tests/integration/team-access.mjs

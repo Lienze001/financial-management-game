@@ -1,5 +1,14 @@
 # Release validation
 
+## Tencent Cloud build · 2026-12-17
+
+- A frozen-lockfile install, the TypeScript check and all 87 test files passed with Node.js 24.22.3.
+- The [standalone build](../deploy/tencent/README.md) produced the same HTML, JavaScript and CSS bytes as the Hong Kong server. The game homepage, city lobby and both public city links were checked over HTTPS.
+- Five HTTP suites ran on loopback against an isolated SQLite database. They covered the public room lobby, permanent worlds, shared careers, city discovery and seat handover. The four roles submitted simultaneous actions. Replay protection, escrow, approval conflicts, access revocation and cash reconciliation passed.
+- A second initialization refused to replace the test database. SQLite reported a clean integrity check after shutdown.
+
+## Original release · 2026-11-03
+
 Validated on 2026-11-03 with Node.js 24.22.1. Tests use invented companies and local room data only. The public source was copied into an independent directory with no inherited Git history, no credentials, no database, no course files and no removed edition implementation.
 
 ## Required checks

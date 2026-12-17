@@ -58,3 +58,8 @@ next-env.d.ts
 *.tsbuildinfo
 *.sqlite*
 *.tar.gz
+
+# Standalone deployment data and local overrides
+/deploy/tencent/data/
+/deploy/tencent/*.local
+*.key

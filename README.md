@@ -6,23 +6,28 @@
 You won the bid. You built it. When do you get paid?
 
 <p>
-  <a href="https://financial-management-game.enzel541168.chatgpt.site"><img src="https://img.shields.io/badge/Play-立即开始-2d6a4f?style=for-the-badge" alt="Play online" /></a>
+  <a href="https://43.161.244.135/"><img src="https://img.shields.io/badge/Play-立即开始-2d6a4f?style=for-the-badge" alt="Play online" /></a>
   <a href="https://github.com/enzel-create/financial-management-game/stargazers"><img src="https://img.shields.io/github/stars/enzel-create/financial-management-game?style=for-the-badge&amp;logo=github&amp;color=e9c46a" alt="GitHub stars" /></a>
   <a href="https://github.com/enzel-create/financial-management-game/forks"><img src="https://img.shields.io/github/forks/enzel-create/financial-management-game?style=for-the-badge&amp;logo=github&amp;color=95d5b2" alt="GitHub forks" /></a>
 </p>
 
-[开始游戏 · Play](https://financial-management-game.enzel541168.chatgpt.site) ·
+[开始游戏 · Play](https://43.161.244.135/) ·
+[城市大厅 · City lobby](https://43.161.244.135/?cities=1) ·
 [玩法 · How to play](#how-to-play) ·
 [本地运行 · Run locally](#run-locally) ·
 [参与贡献 · Contribute](#contribute) ·
 [Star 趋势](#star-history)
 
-无需登录 ChatGPT · 单人经营与历史挑战 · 联机每家公司 1–4 人<br>
-No ChatGPT login required · Solo career and scenarios · 1–4 players per company online
+腾讯云香港 · 免登录即玩 · 联机每家公司 1–4 人<br>
+Play in your browser · No account required · 1–4 players per company
 
 </div>
 
 ---
+
+**老玩家续玩**　首次使用新网址时，浏览器不会自动带入旧网址的单机存档和联机席位凭证。要继续原来的进度，请用原浏览器打开原来的书签并刷新。两处入口共用同一份联机数据。
+
+**Returning players**　Solo saves and seat credentials stay in the browser under the address you used. To resume an existing game, refresh your original bookmark in the same browser. Both addresses share the multiplayer server.
 
 ## ✨ 游戏特色 · Highlights
 
@@ -57,7 +62,7 @@ Vacant land is available for development. New builds progress through excavation
 
 ## 🏗️ 合伙经营与地产开发 · Shared careers and development
 
-打开 **建筑王朝 → [长期经营 · 城市大厅](https://financial-management-game.enzel541168.chatgpt.site/?cities=1)**。选择「在这里开公司」入驻已开局的地图，或创建新城市。每城最多 12 家玩家公司，每家 1–4 人。各自拥有资金、岗位、土地和设备，共用城市时钟、工程市场和地图。
+打开 **建筑王朝 → [长期经营 · 城市大厅](https://43.161.244.135/?cities=1)**。选择「在这里开公司」入驻已开局的地图，或创建新城市。每城最多 12 家玩家公司，每家 1–4 人。各自拥有资金、岗位、土地和设备，共用城市时钟、工程市场和地图。
 
 新建城市默认凭城市码或同城链接入驻。勾选公开选项后，城市会在大厅展示并开始计时。已有联机城市继续保留原进度，主办公司总经理可以在「同城联机」里随时更改大厅可见性。隐藏仅停止展示，原城市码仍然有效。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理可开始或暂停时钟。现实 30 天为一个经营年，每小时推进一次。离线时间在下次访问时补算，年末自动结转。联机进度独立保存在服务器，请用原浏览器返回。
 
@@ -67,9 +72,9 @@ Vacant land is available for development. New builds progress through excavation
 - **同城联机 → 复制同城链接** 让朋友在同一张地图上开独立公司。点击同城公司名下的地块编号，可直接定位其地块和招标。
 - **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，长期经营在 45 小时后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 小时收一次租金，停租后仍可出售。
 
-**常驻城市**　[南湾市](https://financial-management-game.enzel541168.chatgpt.site/?career=A17C0001) 的南湾置业开发花园公寓，[北港市](https://financial-management-game.enzel541168.chatgpt.site/?career=E28B0002) 的北港建工开发物流仓库。每座城市各有一家电脑公司和 12 个玩家公司名额，开局就能投标。电脑公司用自己的资金购地、发包和投标，连续三轮流标后可自行施工。两张地图独立存档、持续计时。无人访问时，服务器在下次打开大厅或进入城市时按经过的小时补算。机器人只使用游戏规则，无需模型调用。
+**常驻城市**　[南湾市](https://43.161.244.135/?career=A17C0001) 的南湾置业开发花园公寓，[北港市](https://43.161.244.135/?career=E28B0002) 的北港建工开发物流仓库。每座城市各有一家电脑公司和 12 个玩家公司名额，开局就能投标。电脑公司用自己的资金购地、发包和投标，连续三轮流标后可自行施工。两张地图独立存档、持续计时。无人访问时，服务器在下次打开大厅或进入城市时按经过的小时补算。机器人只使用游戏规则，无需模型调用。
 
-**Persistent cities**　South Bay and Northport each have one rule-based computer company plus room for 12 player companies. These independent worlds run on real time and catch up on visits. Bid on an apartment or warehouse contract, or compete with the local builder for market projects.
+**Persistent cities**　[South Bay](https://43.161.244.135/?career=A17C0001) and [Northport](https://43.161.244.135/?career=E28B0002) each have one rule-based computer company plus room for 12 player companies. These independent worlds run on real time and catch up on visits. Bid on an apartment or warehouse contract, or compete with the local builder for market projects.
 
 市场项目无人投标或没有合格报价时，城市时钟走过 24 小时后会在原地块重新招标，最多重招两次。每次按上轮预算提高约 5%，按整万美元四舍五入，至少增加 1 万美元。每轮都要重新报价。重招不消耗新项目名额，跨年保留倒计时和当轮报价。玩家发包的项目流标后退回全部托管款，系统会建议更高的预算，业主可在原有上限内自行调整并确认重招。
 
@@ -93,13 +98,13 @@ Operations managers can dispatch, move and recall equipment. Each site gets at m
 
 In shared careers, open **Management → Change players**. A general manager can hand over any seat, including their own, even at capacity or at year-end. Privately share the one-use link. It expires after 30 minutes and can be cancelled. The current player keeps access until someone accepts. **Remove** immediately revokes another member's access and redistributes duties. Use a new team invitation to refill the vacancy.
 
-Open **Construction Dynasty → [Career & city lobby](https://financial-management-game.enzel541168.chatgpt.site/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
+Open **Construction Dynasty → [Career & city lobby](https://43.161.244.135/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
 
 Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a sealed tender (45 hours in careers, 45 seconds in short rounds). The lowest qualified contractor gets paid at handover. The developer keeps the property and can sell to the market or collect rent every 60 hours in careers or every 60 seconds in short rounds. In careers, property, work in progress and leases continue across years.
 
 ## 🎮 游戏预览 · Preview
 
-[![银行、担保与设备市场 / Bank, surety and equipment market](docs/screenshots/finance-market.jpg)](https://financial-management-game.enzel541168.chatgpt.site)
+[![银行、担保与设备市场 / Bank, surety and equipment market](docs/screenshots/finance-market.jpg)](https://43.161.244.135/)
 
 <details>
 <summary><strong>查看四人协作界面 · See company teamwork</strong></summary>
@@ -132,7 +137,9 @@ See [the exact financial rules and limitations](docs/financial-model.md) and [va
 
 ## Run locally
 
-Requirements: Node.js ≥22.13 and pnpm 10.11.0. The app uses React/Vinext and Cloudflare D1. It is **not a GitHub Pages static app**.
+The live game runs on Tencent Cloud with Node.js and SQLite. See [the standalone build and deployment guide](deploy/tencent/README.md) for the same setup. Multiplayer requires a backend.
+
+For hot reload, the development setup below uses React/Vinext and local D1. Use Node.js ≥22.13 and pnpm 10.11.0.
 
 ```sh
 corepack enable
@@ -157,6 +164,14 @@ pnpm build
 The HTTP test is loopback-only and creates a dedicated local test room. Legacy-rule fixtures test saved-game compatibility; separate institution tests exercise new public rooms at every simulated second.
 
 ## Hosting
+
+**腾讯云香港 · Tencent Cloud Hong Kong**　[打开游戏](https://43.161.244.135/) · [多人城市大厅](https://43.161.244.135/?cities=1)
+
+运行 `pnpm build:tencent` 打包前端、联机服务和数据库结构。完整部署、HTTPS 续期和备份说明见 [腾讯云部署指南](deploy/tencent/README.md)。公开仓库只提供代码和配置模板，玩家数据保留在服务器。
+
+Run `pnpm build:tencent` to package the browser client and the Node.js service. Nginx serves the client over HTTPS and forwards the game API to the local process. [Deployment instructions](deploy/tencent/README.md) include SQLite setup, certificate renewal and backups.
+
+### Optional Cloudflare build
 
 The supplied Vite/Sites integration builds a Cloudflare Worker with a D1 `DB` binding. `.openai/hosting.json` describes bindings. For a new Sites deployment, register your own site and set its project ID through the Sites workflow; this repository does not contain the original site's publishing credential or private source history.
 

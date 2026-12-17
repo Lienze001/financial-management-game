@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew only the game IP certificate
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/certbot/bin/certbot renew --non-interactive --cert-name wmm-ip --deploy-hook "/usr/bin/systemctl reload nginx" --no-random-sleep-on-renew -q

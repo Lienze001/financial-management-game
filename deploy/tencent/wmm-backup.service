@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up online game database
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/wmm/current/backup.py
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/var/backups/wmm /var/lib/wmm

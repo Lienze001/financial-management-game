@@ -1,0 +1,23 @@
+[Unit]
+Description=Where's My Money game
+After=network.target
+[Service]
+User=wmm
+Group=wmm
+Environment=NODE_ENV=production
+Environment=GAME_DB=/var/lib/wmm/game.sqlite
+Environment=GAME_ORIGIN=https://43.161.244.135
+EnvironmentFile=-/etc/wmm.local
+WorkingDirectory=/opt/wmm/current
+ExecStartPre=/usr/bin/test -s /var/lib/wmm/game.sqlite
+ExecStart=/usr/local/bin/node --max-old-space-size=512 /opt/wmm/current/server.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/wmm
+UMask=0077
+[Install]
+WantedBy=multi-user.target
