@@ -71,6 +71,7 @@ export default function Page() {
     } | null>(null), [code, setCode] = useState(''), [name, setName] = useState(''), [memberName, setMemberName] = useState(''), [minutes, setMinutes] = useState(18), [lobbyPublic,setLobbyPublic]=useState(true), [error, setError] = useState(''), [busy, setBusy] = useState(false), [rules, setRules] = useState(false), [tab, setTab] = useState('market'), [bids, setBids] = useState<Record<string, string>>({}), [connected, setConnected] = useState(true), [copied, setCopied] = useState(false);
     const city = useCityMap(state,setTab,language);
     const solo = useSolo(setState,setError,language);
+    const [lostSeat,setLostSeat]=useState(false);
     const [saveFailed,setSaveFailed]=useState(false);
     const [invite,setInvite]=useState<any>(null), [careerSaves,setCareerSaves]=useState<any[]>([]);
     function sharedSaves(){
@@ -88,7 +89,7 @@ export default function Page() {
         if(cc){
             solo.setScreen('free');
             if(rooms[cc]?.token)setSession({code:cc,token:rooms[cc].token});
-            else setInvite({code:cc,invite:new URLSearchParams(location.hash.slice(1)).get('team')||''});
+            else setInvite(invitation(cc));
             return;
         }
         const c = new URLSearchParams(location.search).get('room');
@@ -103,8 +104,24 @@ export default function Page() {
         }
         catch { }
     }, []);
+    function invitation(cc:string){
+        const fragment=new URLSearchParams(location.hash.slice(1));
+        return {code:cc,invite:fragment.get('team')||'',handover:fragment.get('handover')||''};
+    }
+    function loseSeat(s:{code:string;token:string}){
+        const rooms=sharedSaves();
+        if(rooms[s.code]?.token===s.token){
+            delete rooms[s.code];
+            try{localStorage.setItem('wmm:shared',JSON.stringify(rooms));}catch{}
+        }
+        listCareers(rooms);
+        const ticket=invitation(s.code);
+        seq.current++;setSession(null);setSaveFailed(false);setConnected(true);
+        setInvite(ticket.handover||ticket.invite?ticket:null);
+        setLostSeat(true);solo.go('free');
+    }
     async function api(payload: any, s = session) {
-        const r = await fetch('/api/game', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.token } : {}) }, body: JSON.stringify({ round: state?.round ?? 1, teamRevision: state?.me?.actionRevision ?? 0, ...payload, code: payload.code || s?.code, requestId: crypto.randomUUID() }) });
+        const r = await fetch('/api/game', { method: 'POST', ...(payload.type==='state'?{signal:AbortSignal.timeout(12000)}:{}), headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.token } : {}) }, body: JSON.stringify({ round: state?.round ?? 1, teamRevision: state?.me?.actionRevision ?? 0, ...payload, code: payload.code || s?.code, requestId: crypto.randomUUID() }) });
         let data: any;
         try {
             data = await r.json();
@@ -113,7 +130,7 @@ export default function Page() {
             throw Error('服务暂时未响应，请稍后重试');
         }
         if (!r.ok)
-            throw Error(data.error || '请求失败');
+            throw Object.assign(Error(data.error || '请求失败'),{seatRevoked:r.status===403&&data.seatRevoked});
         return data;
     }
     async function enterCareer(type:string,data:any){
@@ -127,7 +144,7 @@ export default function Page() {
             rooms[d.code]={...s,name:d.me.name};
             try{localStorage.setItem('wmm:shared',JSON.stringify(rooms));listCareers(rooms);}
             catch{setSaveFailed(true);}
-            setInvite(null);setSession(s);setState(d);setGuideOpen(false);
+            setInvite(null);setLostSeat(false);setSession(s);setState(d);setGuideOpen(false);
             history.replaceState(null,'','?career='+d.code);
         } catch(e:any){setError(e.message);}
         finally{setBusy(false);}
@@ -173,6 +190,7 @@ export default function Page() {
             return true;
         }
         catch (e: any) {
+            if(e.seatRevoked&&session){loseSeat(session);return false;}
             setError(e.message);
             if (e.message.includes('队友已更新')) {
                 try {
@@ -190,11 +208,12 @@ export default function Page() {
     useEffect(() => {
         if (!session)
             return;
-        let cancelled = false;
+        let cancelled = false, reading = false;
         async function poll() {
-            if (inflight.current)
+            if (inflight.current||reading)
                 return;
-            let n = seq.current;
+            reading=true;
+            const n = seq.current;
             try {
                 const d = await api({ type: 'state' }, session);
                 if (!cancelled && n === seq.current) {
@@ -203,11 +222,12 @@ export default function Page() {
                 }
             }
             catch (e: any) {
-                if (!cancelled) {
+                if (!cancelled && n===seq.current) {
+                    if(e.seatRevoked&&session){loseSeat(session);return;}
                     setConnected(false);
                     setError(e.message);
                 }
-            }
+            } finally {reading=false;}
         }
         poll();
         const id = setInterval(poll, 2500);
@@ -302,6 +322,7 @@ export default function Page() {
     return <CompanyAccessContext.Provider value={state?.me}><><BidNotifications state={state} language={language}/><header><a className="brand wmm" href="/" onClick={e=>{if (!session){e.preventDefault();setGuideOpen(false);solo.go()}}}>Where's My Money?</a><div className="headerRight">{state?.projects?.length>0 && !state.solo?.pending && ['paused','running','finished'].includes(state.phase) && city.shortcut}{controls}</div></header><main>{alertPanel}
     {guide}
     {!session && !state?.solo ? <>
+        {lostSeat&&solo.screen==='free'&&<div className="panel" role="status">{language==='zh'?'你的席位已交接或访问权限已失效。需要重新加入时，请向总经理索取新邀请。':'Your seat changed or access expired. Ask the general manager for a new invitation to return.'}<button onClick={()=>setLostSeat(false)}>{language==='zh'?'知道了':'Dismiss'}</button></div>}
         {savedRoom && ['home','multi'].includes(solo.screen) && <a className="saved-room" href={'/?room='+encodeURIComponent(savedRoom)}>{language==='zh'?'返回联机房间':'Resume room'} · {savedRoom}</a>}
         {solo.screen !== 'multi' ? <ModeHub solo={solo} network={<CareerEntry zh={language==='zh'} join={enterCareer} busy={busy} invite={invite} saves={careerSaves}/>}/> : <><section className="mode-hub"><button onClick={()=>{setGuideOpen(false);solo.go()}}>{language==='zh'?'返回模式选择':'All modes'}</button><div className="mode-intro"><div className="mode-label">Bid or Bust</div><h1>{language==='zh'?'不中标就破产':'Multiplayer lobby'}</h1><p>{language==='zh'?'每家公司 1 到 4 人。选择公开房间，或用房间码加入朋友的公司。':'1–4 players per company. Pick a public room or enter a room code.'}</p></div></section><RoomLobby language={language} selectedCode={code} onSelect={(room:string,company:string)=>{setCode(room);setName(company);document.getElementById("join-company")?.scrollIntoView({behavior:"smooth",block:"start"});}}/><div className="entrygrid"><section className="panel" id="join-company"><div className="eyebrow">{tr("01 / 参与公司")}</div><h2>{tr("进入市场")}</h2><p>{localize(language !== 'zh' ? 'Each member can use their own device. Enter the same room code and company name to operate one company together.' : '每位组员可以使用自己的设备。输入相同房间码和公司名，即可共同经营同一家公司。', language)}</p><label>{tr("房间码")}<input maxLength={8} placeholder={tr("例如 A1B2C3D4")} value={code} onChange={e => setCode(e.target.value.toUpperCase())}/></label><label>{tr("公司名称")}<input maxLength={16} placeholder={tr("给你的公司起个名字")} value={name} onChange={e => setName(e.target.value)}/></label><label>{localize(language !== 'zh' ? 'Your nickname (optional)' : '你的昵称（选填）', language)}<input maxLength={16} value={memberName} onChange={e => setMemberName(e.target.value)} placeholder={localize(language !== 'zh' ? 'e.g. Alex · Finance' : '例如：小李 · 财务', language)}/></label><p className="small">{localize(language !== 'zh' ? 'A new name creates a company before the round starts; an existing name joins that company, including during play. Each company has 1–4 members with role-based controls.' : '开局前，新公司名会创建公司；已有公司名会加入该公司，开局后也可加入。每家公司1–4人，按职位分工操作。', language)}</p><button className="primary wide" disabled={busy || code.length !== 8 || !name.trim()} onClick={() => enter('join')}>{localize(busy ? tr('正在连接…') : tr('加入经营赛 →'), language)}</button></section><section className="panel hostentry"><div className="eyebrow">{tr("02 / 主持人")}</div><h2>{tr("开启一场竞争")}</h2><p>{tr("创建房间、分享链接，让玩家用自己的手机或电脑加入。主持人拥有独立的市场控制台。")}</p>{localize(<><label>{tr("经营时长")}<select value={minutes} onChange={e => setMinutes(Number(e.target.value))}><option value={15}>{tr("15 分钟 · 紧凑经营")}</option><option value={18}>{tr("18 分钟 · 推荐")}</option><option value={20}>{tr("20 分钟 · 深度经营")}</option></select></label><div className="miniRules">{localize(language !== 'zh' ? 'Initial ability points: ' : '初始能力点：', language)}<b>8</b><br />{tr("起始现金 ")}<b>160</b>{tr(" 万美元")}<br />{tr("建议 ")}<b>2–12</b>{tr(" 家公司")}<br />{localize(language !== 'zh' ? 'Two rankings: Performance / Health & growth' : '双排名：经营成果 / 公司健康与成长', language)}</div></>, language)}<label>{localize(language==='zh'?'房间可见性':'Room visibility',language)}<select value={lobbyPublic?'public':'private'} onChange={e=>setLobbyPublic(e.target.value==='public')}><option value="public">{localize(language==='zh'?'公开大厅：其他玩家可以发现':'Public lobby: discoverable by other players',language)}</option><option value="private">{localize(language==='zh'?'仅凭房间码加入':'Unlisted: join by room code only',language)}</option></select></label><button className="outline wide" disabled={busy} onClick={() => enter('create')}>{localize((language !== 'zh' ? 'Create full-version room +' : '创建完整经营版房间 +'), language)}</button></section></div></>}</> : !state ? <div className="panel"><h2>{tr("正在连接房间…")}</h2><p>{tr("若持续无法连接，可退出后重新输入房间码。")}</p></div> : <>{state.career?<CareerClose state={state} language={language} act={act} busy={busy}/>:state.solo ? <SoloBar state={state} solo={solo}/> : <><p className="small">{localize(language !== 'zh' ? 'Full simulation · Round rules: ' : '完整经营版 · 本局规则：', language)}{localize(state.ruleset || 'legacy', language)} · {localize(language !== 'zh' ? 'Pre-tax simulation model' : '税前经营模型', language)}</p><section className="roomheading"><div><div className="eyebrow">{localize("ROOM ", language)}{state.code}{tr(" · 第 ")}{localize(state.round || 1, language)}{tr(" 局 / ")}{state.host ? tr('主持控制台') : me.name}</div><h1>{localize(state.phase === 'setup' ? (language !== 'zh' ? 'Shape your company' : '配置公司的初始能力') : state.phase === 'planning' ? (language !== 'zh' ? 'Plan your company strategy' : '制定公司战略') : state.phase === 'lobby' ? tr('市场即将开启') : state.phase === 'finished' ? tr('经营落幕，答案揭晓。') : (language==='zh'?'不中标就破产':'Bid or Bust'), language)}</h1><p>{localize(state.phase === 'lobby' ? tr('邀请玩家加入，然后开始经营。') : state.phase === 'paused' ? tr('主持人已暂停。施工、竞标和升级计时均已冻结。') : state.phase === 'finished' ? tr('比较营业额与利润，也看看每家公司留下了怎样的团队。') : tr('每一次扩张，都有资金与人的代价。'), language)}</p></div><div className="timer"><span>{localize(['lobby', 'setup', 'setup_countdown', 'planning', 'planning_countdown'].includes(state.phase) ? tr('预设经营时长') : tr('剩余经营时间'), language)}</span><strong>{localize(clock(state.duration - state.time), language)}</strong><small>{localize(({ lobby: tr('等待开局'), running: tr('市场开放'), paused: tr('已暂停'), setup: language !== 'zh' ? 'Capability setup' : '能力配置中', setup_countdown: language !== 'zh' ? 'Planning countdown' : '规划倒计时', planning_countdown: language !== 'zh' ? 'Trading countdown' : '开市倒计时', planning: language !== 'zh' ? 'Preparing' : '战略准备中', finished: tr('已结算') } as any)[state.phase], language)}</small></div></section></>}
         {hostPanel}
@@ -312,7 +333,7 @@ export default function Page() {
 
 
 
-        {state.host&&state.phase==='lobby'&&<section className="panel"><label>{localize(language==='zh'?'大厅展示':'Lobby visibility',language)}<select disabled={busy} value={state.lobbyPublic?'public':'private'} onChange={e=>act('lobby_visibility',{public:e.target.value==='public'})}><option value="public">{localize(language==='zh'?'公开大厅':'Public lobby',language)}</option><option value="private">{localize(language==='zh'?'仅凭房间码加入':'Unlisted: room code only',language)}</option></select></label><p className="small">{localize(language==='zh'?'开局后自动从大厅移除。主持人超过10分钟未在线，房间暂时隐藏。':'Rooms leave the lobby when started, or temporarily when the host is inactive for 10 minutes.',language)}</p></section>}{!state.solo && <><TeamMembers state={state} language={language} act={act} busy={busy}/><Institutions state={state} language={language} busy={busy} act={act}/><FinancialWorkspace state={state} language={language} busy={busy} act={act}/><BotControls state={state} language={language} busy={busy} act={act}/><CompanyStatus state={state} language={language} busy={busy} act={act}/><InitialPreparation state={state} language={language} busy={busy} act={act}/></>}{localize(state.phase === 'planning' && state.preparationVersion !== 2 && <Preparation state={state} language={language}/>, language)}
+        {state.host&&state.phase==='lobby'&&<section className="panel"><label>{localize(language==='zh'?'大厅展示':'Lobby visibility',language)}<select disabled={busy} value={state.lobbyPublic?'public':'private'} onChange={e=>act('lobby_visibility',{public:e.target.value==='public'})}><option value="public">{localize(language==='zh'?'公开大厅':'Public lobby',language)}</option><option value="private">{localize(language==='zh'?'仅凭房间码加入':'Unlisted: room code only',language)}</option></select></label><p className="small">{localize(language==='zh'?'开局后自动从大厅移除。主持人超过10分钟未在线，房间暂时隐藏。':'Rooms leave the lobby when started, or temporarily when the host is inactive for 10 minutes.',language)}</p></section>}{!state.solo && <>{state.career&&<CareerManagement state={state} language={language} act={act} busy={busy}/>}<TeamMembers state={state} language={language} act={act} busy={busy}/><Institutions state={state} language={language} busy={busy} act={act}/><FinancialWorkspace state={state} language={language} busy={busy} act={act}/><BotControls state={state} language={language} busy={busy} act={act}/><CompanyStatus state={state} language={language} busy={busy} act={act}/><InitialPreparation state={state} language={language} busy={busy} act={act}/></>}{localize(state.phase === 'planning' && state.preparationVersion !== 2 && <Preparation state={state} language={language}/>, language)}
         {!state.solo?.pending && <>{localize(me && state.riskVersion === 1 && (state.preparationVersion === 2 ? state.phase === 'planning' : ['lobby', 'planning'].includes(state.phase)) && <StrategicPlan state={state} language={language} busy={busy} act={act}/>, language)}
             {['lobby', 'setup', 'setup_countdown', 'planning', 'planning_countdown'].includes(state.phase) ? <section className="panel lobby"><h2>{tr("候场公司 ")}<span className="badge">{localize(state.teams.length, language)} / 12</span></h2><div className="companylist">{state.teams.map((t: any, i: number) => <div key={t.id}><span>0{localize(i + 1, language)}</span><b>{t.name}{localize(t.bot ? ' · BOT Lv.' + t.skill : '', language)}</b><small>{localize(state.phase === 'lobby' && !t.bot && <>{localize(t.readyCount || 0, language)}/{localize(t.memberCount || 1, language)} {localize(language !== 'zh' ? 'members ready · ' : '人已准备 · ', language)}</>, language)}{localize(state.onboardingVersion === 1 && state.phase === 'lobby' ? (t.lobbyReady ? (language !== 'zh' ? 'Ready ✓' : '已准备 ✓') : t.guideComplete ? (language !== 'zh' ? 'Guide completed · waiting for ready' : '已读完 · 等待准备') : (language !== 'zh' ? 'Reading guide' : '阅读指引中')) : tr("起始现金 160 · 员工评价起点 83.5"), language)}</small></div>)}</div>{localize(!state.teams.length && <p>{tr("还没有公司加入。将房间码或加入链接发给玩家。")}</p>, language)}<p>{tr("每人可用自己的设备；相同房间码与公司名加入同一家公司。刷新保留本机成员身份。")}</p>{localize(state.phase === 'lobby' && state.onboardingVersion === 1 && <><p>{localize(language !== 'zh' ? 'Players must complete the guide and ready up before the host starts. The host may skip the guide; bots are automatically ready.' : '玩家读完指引并准备后，主持人才能开局；主持人可跳过指引，机器人自动准备。', language)}</p>{localize(me && <ActionControl className="primary" disabled={busy || state.guideStep < 10} onClick={() => act('lobby_ready', { ready: !me.memberReady })} tag="button" actionType="lobby_ready">{localize(me.memberReady ? (language !== 'zh' ? 'Unready' : '取消准备') : (language !== 'zh' ? 'Ready to play ✓' : '准备好了 ✓'), language)}</ActionControl>, language)}</>, language)}</section> : <>{localize(me && <div className="stats"><Stat label={tr("可用现金")} value={num(me.cash)} suffix={tr("万")}/><Stat label={tr("营业额 / 已完工")} value={num(me.revenue)} suffix={tr("万")}/><Stat label={tr("累计净利润")} value={num(me.profit)} suffix={tr("万")}/><Stat label={tr("员工疲劳")} value={num(me.fatigue)} suffix="/100" warn={me.fatigue >= 70}/><Stat label={tr("员工评价")} value={num(me.employee)} suffix="/100"/></div>, language)}
             {!state.solo && <p className="small procurementnote">{localize(language !== 'zh' ? 'Owner-specific simulation procurement · Published range is not a price cap · Sealed bids' : '按业主区分采购场景 · 公开金额区间非限价 · 密封报价', language)}</p>}{localize(state.economicsVersion !== 2 && <p className="poolnotice">{localize(language !== 'zh' ? 'This existing round keeps its original payment and scoring rules. Play again or create a new room for milestone cash flows and two rankings.' : '此局保留原付款与评分规则；再来一局或新建房间即可使用节点现金流与双排名。', language)}</p>, language)}<nav className="tabs">{localize([['market', tr('项目市场')], ...(state.solo ? [['finance', language==='zh'?'银行与财务':'Bank & finances']] : []), ['company', tr('我的公司')], ['rank', tr('实时排行榜')], ['log', tr('市场动态')], ...(state.newsVersion ? [['news', language !== 'zh' ? 'Market news' : '市场新闻']] : []), ...(state.phase === 'finished' ? [['review', language !== 'zh' ? 'Round debrief' : '赛后复盘']] : [])].filter(x => !state.host || x[0] !== 'company').map(([k, v]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{localize(v, language)}{localize(k === 'market' && <span>{localize(state.projects.filter((p: any) => p.state === 'open').length, language)}</span>, language)}</button>), language)}</nav>

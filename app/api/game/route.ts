@@ -44,7 +44,7 @@ export async function POST(req: Request) {
         const code = String(b.code || '').trim().toUpperCase();
         if (!/^[A-F0-9]{8}$/.test(code))
             throw Error('请输入 8 位房间码');
-        const careerJoin=['career_team','career_rival'].includes(b.type);
+        const careerJoin=['career_team','career_rival','career_accept'].includes(b.type);
         const join = b.type === 'join'||careerJoin;
         let secret = join ? crypto.randomUUID() + crypto.randomUUID() : token;
         if (!secret)
@@ -63,8 +63,12 @@ export async function POST(req: Request) {
                 return json({ error: '房间已超过 7 天有效期' }, 410);
             if(r.gameMode && r.gameMode !== 'full')return json({error:'This room is not available in the public game / 该房间不属于公开版本'},410);
             if (!join && r.host !== key && !teamForKey(r, key))
-                return json({ error: '凭证无效，请使用原浏览器或重新加入' }, 403);
+                return json({ error: '凭证无效，请使用原浏览器或重新加入', seatRevoked:!!r.career }, 403);
             if(r.contextVersion==null && r.classroomVersion){r.contextVersion=r.classroomVersion;for(const p of r.projects)if(p.classroomVersion)p.contextVersion=p.classroomVersion;}
+            // Paused and settled cities have no clock to advance. Do not write
+            // a full copy of the city on every player's read-only refresh.
+            if(b.type==='state'&&r.career?.stopped&&!r.teams.find((t:any)=>t.id===r.career.manager)?.bankrupt)
+                return json(view(r,key));
             tickCareer(r);
             if(r.phase==='lobby' && key===r.host) r.lobbySeenAt=Date.now();
             if(careerJoin)joinCareer(r,key,b);

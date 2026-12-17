@@ -45,3 +45,15 @@
     .network-heading span{margin-left:0}
     .network-form input{font-size:16px}
 }
+
+.seat-manager{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.seat-manager h3{font-size:16px;margin:0}
+.seat-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.seat-summary,.seat-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.seat-summary{justify-content:space-between}
+.seat-summary small{display:block;margin-top:3px;color:var(--muted)}
+.seat-buttons button{font-size:13px;padding:8px 12px}
+.seat-confirm{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:14px}
+.seat-confirm strong{color:var(--accent)}
+.seat-confirm .danger{color:var(--rust)}
+.seat-confirm p{font-size:13px;margin:8px 0 12px}

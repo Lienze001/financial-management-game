@@ -63,6 +63,14 @@ Vacant land is available for development. New builds progress through excavation
 - **同城链接** 用于另开一家独立公司，朋友可以用自己的资金和施工队竞标。
 - **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，45 秒后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 秒收一次租金，停租后仍可出售。
 
+### 随时换人 · Changing players
+
+在「公司管理 → 成员交接」中，总经理可以为任一成员选择「换人」，也可选择「交接我的岗位」。把交接链接私发给接任者。接任者输入新昵称并确认后，原成员立即失去访问权限。公司资金、土地、在建合同和操作记录都保留。单次链接 30 分钟内有效，每家公司同时保留一条。总经理可撤销或重新生成。调岗、人员变动或更新邀请都会取消待接手的链接。
+
+选择「移出」可以立即撤销其他成员的访问权限，其岗位由同事暂时兼任。重新复制成员邀请链接即可补员。离任者的待审批请求会取消。
+
+In shared careers, open **Management → Change players**. A general manager can hand over any seat, including their own, even at capacity or at year-end. Privately share the one-use link. It expires after 30 minutes and can be cancelled. The current player keeps access until someone accepts. **Remove** immediately revokes another member's access and redistributes duties. Use a new team invitation to refill the vacancy.
+
 Open **Construction Dynasty → Run a company → Shared career**. Invite up to three partners through Management or send the city link to independent builders. The host general manager controls the clock. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
 
 Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a 45-second sealed tender. The lowest qualified contractor gets paid at handover. The developer keeps the property and can sell to the market or collect rent every 60 game seconds. In careers, property, work in progress and leases continue across years.
@@ -119,6 +127,7 @@ node node_modules/typescript/bin/tsc --noEmit --incremental false
 # With the local development server running:
 node tests/integration/local-api.mjs
 node tests/integration/career.mjs
+node tests/integration/handover.mjs
 pnpm build
 ```
 
