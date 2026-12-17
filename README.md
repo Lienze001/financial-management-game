@@ -67,9 +67,13 @@ Vacant land is available for development. New builds progress through excavation
 - **同城联机 → 复制同城链接** 让朋友在同一张地图上开独立公司。点击同城公司名下的地块编号，可直接定位其地块和招标。
 - **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，长期经营在 45 小时后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 小时收一次租金，停租后仍可出售。
 
-市场项目无人投标或没有合格报价时，城市时钟走过 24 小时后会在原地块重新招标，最多重招两次。每轮都要重新报价。重招不消耗新项目名额，跨年保留倒计时和当轮报价。玩家发包的项目流标后退回全部托管款，业主可调整预算并手动重招。
+**常驻城市**　[南湾市](https://financial-management-game.enzel541168.chatgpt.site/?career=A17C0001) 的南湾置业开发花园公寓，[北港市](https://financial-management-game.enzel541168.chatgpt.site/?career=E28B0002) 的北港建工开发物流仓库。每座城市各有一家电脑公司和 12 个玩家公司名额，开局就能投标。电脑公司用自己的资金购地、发包和投标，连续三轮流标后可自行施工。两张地图独立存档、持续计时。无人访问时，服务器在下次打开大厅或进入城市时按经过的小时补算。机器人只使用游戏规则，无需模型调用。
 
-In long-term play, a market tender with no qualifying bid reopens on the same site after 24 running hours. Each project can reopen twice. Submit a fresh bid each round. Time and active offers carry into the new year. Player-funded tenders refund escrow and let the owner decide whether to retender.
+**Persistent cities**　South Bay and Northport each have one rule-based computer company plus room for 12 player companies. These independent worlds run on real time and catch up on visits. Bid on an apartment or warehouse contract, or compete with the local builder for market projects.
+
+市场项目无人投标或没有合格报价时，城市时钟走过 24 小时后会在原地块重新招标，最多重招两次。每次按上轮预算提高约 5%，按整万美元四舍五入，至少增加 1 万美元。每轮都要重新报价。重招不消耗新项目名额，跨年保留倒计时和当轮报价。玩家发包的项目流标后退回全部托管款，系统会建议更高的预算，业主可在原有上限内自行调整并确认重招。
+
+In long-term play, a market tender with no qualifying bid reopens on the same site after 24 running hours. Each project can reopen twice. Each round raises the previous budget by about 5%, rounded to the nearest $10,000 with a minimum increase of $10,000. Submit a fresh bid each round. Time and active offers carry into the new year. Player-funded tenders refund escrow and let the owner decide whether to retender.
 
 ### 长期经营的专业和设备 · Career specialties and equipment
 

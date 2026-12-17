@@ -1,5 +1,6 @@
+import { maintainWorlds, seedCity } from './worlds';
 import { calendarElapsed, HOUR } from '../../../lib/calendar.mjs';
-import { CITY_COMPANIES, cityListing, cityDirectoryQuery } from '../../../lib/city-lobby.mjs';
+import { CITY_COMPANIES, cityListing, cityDirectoryQuery, publicCity } from '../../../lib/city-lobby.mjs';
 import { lobbySummary, LOBBY_ACTIVE_MS } from '../../../lib/lobby.mjs';
 import { env } from 'cloudflare:workers';
 import { createCareer, joinCareer, tickCareer, playCareer } from '../../../lib/career.mjs';
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
         const b = JSON.parse(text);
         let token = req.headers.get('authorization')?.replace(/^Bearer /, '') || '';
         if (b.type === 'career_lobby') {
+            await maintainWorlds(env.DB,Date.now());
             const rows=await env.DB.prepare(cityDirectoryQuery).bind(CITY_COMPANIES).all();
             const now=Date.now();
             return json({cities:rows.results.map(row=>cityListing(row,now))});
@@ -39,6 +41,7 @@ export async function POST(req: Request) {
             const secret = crypto.randomUUID() + crypto.randomUUID(), host = await digest(secret);
             for (let n = 0; n < 4; n++) {
                 const code = crypto.randomUUID().slice(0, 8).toUpperCase();
+                if(publicCity(code))continue;
                 const r = career?createCareer(code,host,b.name,b.memberName,Date.now(),b.listed===true):newRoom(code, host, minutes, mode);
                 r.lobbyPublic = !career&&b.lobbyPublic !== false;
                 r.lobbySeenAt = Date.now();
@@ -62,6 +65,10 @@ export async function POST(req: Request) {
             throw Error('公司名称需要 1–16 个字符');
         for (let n = 0; n < 12; n++) {
             const row = await env.DB.prepare('SELECT data,version,created FROM rooms WHERE code=?').bind(code).first<{data:string,version:number,created:number}>();
+            if(!row&&n===0&&b.type==='career_rival'&&publicCity(code)){
+                await seedCity(env.DB,code,Date.now());
+                continue;
+            }
             if (!row)
                 return json({ error: '房间不存在，请检查房间码' }, 404);
             let r = JSON.parse(row.data);

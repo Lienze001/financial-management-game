@@ -1,10 +1,10 @@
 'use client';
 import {useEffect, useState} from 'react';
-import {ArrowRight, Building2, Check, Copy, Globe2, Link2, MapPin, RotateCw, Users} from 'lucide-react';
-import {CITY_COMPANIES, humanFirms} from '../lib/city-lobby.mjs';
+import {Bot, ArrowRight, Building2, Check, Copy, Globe2, Link2, MapPin, RotateCw, Users} from 'lucide-react';
+import {CITY_COMPANIES, humanFirms, cityName, publicCity} from '../lib/city-lobby.mjs';
 import {participates} from '../lib/ownership.mjs';
 
-type Listing={code:string,firms:number,maxFirms:number,year:number,day:number,stopped:boolean};
+type Listing={code:string,world?:string,resident?:string,offerCap?:number,firms:number,maxFirms:number,year:number,day:number,stopped:boolean};
 export function CityLobby({zh,saves,select,create,enterCode}:any) {
     const c=(z:string,e:string)=>zh?z:e;
     const [cities,setCities]=useState<Listing[]>([]);
@@ -39,10 +39,17 @@ export function CityLobby({zh,saves,select,create,enterCode}:any) {
         </div>
         {status==='failed'?<p role="alert">{c('暂时无法加载城市，仍可凭城市码加入。','Directory unavailable. You can still use a city code.')}</p>:
         cities.length?cities.map(city=>{
+            const hosted=publicCity(city.world);
             const saved=saves.find((s:any)=>s.code===city.code);
             return <article className="city-row city-item" key={city.code}>
-                <div className="city-label"><Building2 size={20}/><strong>{city.code}</strong>
-                    <small>{city.stopped?c('已暂停','Paused'):c('经营中','Running')}</small>
+                <div className="city-identity">
+                    <div className="city-label"><Building2 size={20}/><strong>{hosted?hosted.name[zh?0:1]:city.code}</strong>
+                        <small>{hosted?c('常驻','Persistent'):city.stopped?c('已暂停','Paused'):c('经营中','Running')}</small>
+                        {hosted&&<span>{city.code}</span>}
+                    </div>
+                    {hosted&&<div className="city-resident"><Bot size={17}/>{city.resident} · {c('机器人','Bot')}
+                        {city.offerCap&&<strong>{zh?'招标中 · '+city.offerCap+' 万美元':'Open tender · $'+(city.offerCap*10000).toLocaleString('en-US')}</strong>}
+                    </div>}
                 </div>
                 <div>{c('第 '+city.year+' 年 · 第 '+city.day+' 天','Year '+city.year+' · Day '+city.day)}</div>
                 <div>{city.firms}/{city.maxFirms} {c('家玩家公司','player firms')}</div>
@@ -72,6 +79,7 @@ export function CityNetwork({state,language,act,busy,visit,setTab,solo,world}:an
         <button className="primary" onClick={()=>solo.go('free')}>{c('保存并前往城市大厅','Save and open city lobby')}</button>
     </section>;
     const firms=humanFirms(state.teams);
+    const companies=state.teams.filter((t:any)=>!t.bot||!t.bankrupt);
     const organizer=firms.find((t:any)=>t.id===career.manager);
     const host=career.manager===me.id&&me.permissions.includes('career_visibility')&&!me.bankrupt;
     const full=firms.length>=CITY_COMPANIES;
@@ -81,7 +89,7 @@ export function CityNetwork({state,language,act,busy,visit,setTab,solo,world}:an
         catch{setFallback(url);}
     }
     return <section className="panel career-network city-network">
-        <div className="network-heading"><Globe2 size={24}/><h2>{c('云湾市','Cloud Bay')} · {code}</h2>
+        <div className="network-heading"><Globe2 size={24}/><h2>{cityName(state,language)} · {code}</h2>
             <span>{c('第 '+state.round+' 年','Year '+state.round)} · {career.stopped?c('已暂停','Paused'):c('离线继续','Runs offline')}</span>
         </div>
         <p>{c('全城共用一张地图和同一个时钟。各公司独立管理资金、设备和人员，可以争购土地、竞标同一工程，也可以互相发包。','One map, one clock. Each firm manages its own money, fleet and staff. Compete for land and bids or hire each other.')}</p>
@@ -98,8 +106,8 @@ export function CityNetwork({state,language,act,busy,visit,setTab,solo,world}:an
         </div>
         <div className="city-row city-visibility">
             <div><strong>{career.listed?c('已在城市大厅公开','Listed in city lobby'):c('仅凭同城链接或城市码入驻','Unlisted · city link or code')}</strong>
-                <p>{c('主办公司','Host')} · {organizer?.name}　{full?c('满员后自动从大厅隐藏。','Full cities are hidden.'):
-                    c('公开后，所有玩家都能在此开公司。隐藏后已有的城市码仍然有效。','Listing lets anyone start a firm here. Existing codes still work after unlisting.')}</p>
+                {career.world?<p>{c('常驻城市持续计时，机器人公司不占玩家名额。','Always running. The computer company does not use a player slot.')}</p>:<p>{c('主办公司','Host')} · {organizer?.name}　{full?c('满员后自动从大厅隐藏。','Full cities are hidden.'):
+                    c('公开后，所有玩家都能在此开公司。隐藏后已有的城市码仍然有效。','Listing lets anyone start a firm here. Existing codes still work after unlisting.')}</p>}
             </div>
             {host&&<button disabled={busy||(!career.listed&&full)} onClick={()=>act('career_visibility',{listed:!career.listed})}>
                 {career.listed?c('从大厅隐藏','Unlist city'):c('在大厅公开','List city')}</button>}
@@ -108,9 +116,9 @@ export function CityNetwork({state,language,act,busy,visit,setTab,solo,world}:an
             <span>{c('城市时钟已暂停，需主办公司总经理开始计时。','Only the host general manager can start the paused city clock.')}</span>
             {host&&<button disabled={busy} className="primary" onClick={()=>act('career_clock',{stopped:false})}>{c('开始全城计时','Start city clock')}</button>}
         </div>}
-        <h3>{c('同城公司','Companies in this city')} · {firms.length}/{CITY_COMPANIES}</h3>
+        <h3>{c('同城公司','Companies in this city')} · {firms.length}/{CITY_COMPANIES} {c('家玩家公司','player firms')}</h3>
         <p>{c('选择地块编号，在地图上查看该公司的土地、工程和招标。','Select a site to see the company’s land, projects and tenders on the map.')}</p>
-        {firms.map((t:any)=>{
+        {companies.map((t:any)=>{
             const sites=world.filter(({project:p}:any)=>p.property?.company===t.id||p.developer===t.id||
                 p.company===t.id||p.property?.builder===t.id||participates(p,t.id));
             return <div className="city-row city-item" key={t.id}>
@@ -118,7 +126,8 @@ export function CityNetwork({state,language,act,busy,visit,setTab,solo,world}:an
                     {t.id===me.id&&<small>{c('我的公司','My company')}</small>}
                     {t.bankrupt&&<small>{c('已停业','Closed')}</small>}
                 </div>
-                <span>{t.memberCount}/4 {c('人','players')}</span>
+                {t.bot?<span className="city-resident"><Bot size={17}/>{c('机器人公司','Computer company')}</span>:
+                    <span>{t.memberCount}/4 {c('人','players')}</span>}
                 <div className="city-sites">{sites.length?sites.map(({site,project:p}:any)=>
                     <button key={site} onClick={()=>visit(site)}><MapPin size={14}/>{site}
                         {p.state==='open'?c(' · 招标中',' · Bidding'):p.state==='building'?c(' · 在建',' · Building'):''}</button>):

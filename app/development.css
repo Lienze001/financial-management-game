@@ -71,6 +71,11 @@
 .city-list{margin-top:20px;padding:18px 20px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .city-list h3,.city-empty p,.city-visibility p{margin:0}
 .city-label{flex-wrap:wrap;gap:8px}
+.city-identity{display:grid;gap:6px}
+.city-identity .city-label span{font-size:.875rem;font-variant-numeric:tabular-nums;opacity:.8}
+.city-resident{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.94rem}
+.city-resident svg,.city-resident strong{color:var(--accent)}
+.city-resident strong{font-weight:600;margin-left:5px}
 .city-label svg,.city-label small,.city-item a,.city-empty>svg{color:var(--accent)}
 .city-label small{background:var(--tint);border-radius:6px;padding:2px 7px}
 .city-item,.city-empty,.city-invite-line,.city-visibility,.city-clock{border-top:1px solid var(--line);margin-top:12px;padding:14px 0 3px}

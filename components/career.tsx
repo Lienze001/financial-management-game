@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {Users, Building2, Copy, Plus, RotateCw} from 'lucide-react';
 import {CityLobby} from './city-network';
-import {CITY_COMPANIES} from '../lib/city-lobby.mjs';
+import {CITY_COMPANIES,publicCity,cityName} from '../lib/city-lobby.mjs';
 import {ROLE_NAMES} from '../lib/company-access.mjs';
 
 export function CareerEntry({zh,join,busy,invite,saves}:any){
@@ -29,6 +29,7 @@ export function CareerEntry({zh,join,busy,invite,saves}:any){
         <button onClick={()=>{switchMode('lobby');}}>{c('返回长期经营','Back to careers')}</button>
     </section>;
     const team=mode==='team',create=mode==='create';
+    const hosted=publicCity(city.trim().toUpperCase());
     const selectedCity=!!selected&&selected===city.trim().toUpperCase();
     return <section className="panel career-network city-network">
         <div className="network-heading"><Building2 size={22}/><h2>{c('多人长期经营','Shared career')}</h2>
@@ -50,6 +51,7 @@ export function CareerEntry({zh,join,busy,invite,saves}:any){
                 c('在朋友的地图上创办独立公司，无需公司邀请码。已有公司请用原浏览器返回。','Start a separate business on this map. No team invitation needed. Return to an existing company in the original browser.')}</p>
             {create&&<label className="city-choice"><input type="checkbox" checked={listed} onChange={e=>setListed(e.target.checked)}/>
                 {c('在大厅公开并开始计时，任何玩家都能入驻开公司','List in the lobby and start the clock. Anyone can start a company here.')}</label>}
+            {!create&&!team&&hosted&&<p className="city-resident"><Building2 size={17}/>{hosted.name[zh?0:1]} · {c('常驻城市，入驻后时钟持续运行。','Persistent city. The clock always runs.')}</p>}
             <form className="network-form" onSubmit={e=>{
                 e.preventDefault();
                 if(busy||(!create&&existing))return;
@@ -153,7 +155,8 @@ export function CareerManagement({state,language,busy,act,setTab}:any){
             </div>}
         </div>
         {fallback&&(!fallback.includes('#team=')||fallback.endsWith('#team='+career.invite))&&<input aria-label={c('邀请链接','Invitation link')} readOnly value={fallback} onFocus={e=>e.target.select()}/>}
-        <p>{c('主办公司','Host')} · {organizer?.name}　{c('主办公司的总经理可开始或暂停计时。每年 30 天，离线照常推进，到期自动跨年。','The host general manager starts or pauses the clock. Each year lasts 30 real days and rolls over automatically, even offline.')}</p>
+        {career.world?<p>{cityName(state,language)} · {c('常驻城市全天经营，现实 30 天过一年。所有公司共用时钟，无法单独暂停。','This city runs continuously. All companies share one clock, with 30 real days per year.')}</p>:
+        <p>{c('主办公司','Host')} · {organizer?.name}　{c('主办公司的总经理可开始或暂停计时。每年 30 天，离线照常推进，到期自动跨年。','The host general manager starts or pauses the clock. Each year lasts 30 real days and rolls over automatically, even offline.')}</p>}
     </section>;
 }
 

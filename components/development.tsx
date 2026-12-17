@@ -18,7 +18,7 @@ const words=(lang:string,state:any)=>(z:string,e:string)=>translate(intervalCopy
 const value=(n:number)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:any){
     const c=words(language,state),me=state.me,{site,lot,project:p}=mark,d=p.property;
-    const [plan,setPlan]=useState<string>(d?.lastTender?.plan||'homes'),[budget,setBudget]=useState(String(d?.lastTender?.cap??'')),[confirm,setConfirm]=useState(false);
+    const [plan,setPlan]=useState<string>(d?.lastTender?.plan||'homes'),[budget,setBudget]=useState(String(d?.lastTender?.suggested??d?.lastTender?.cap??'')),[confirm,setConfirm]=useState(false);
     const mine=d&&d.company===me?.id,unit=c(' 万',' × $10k'),cash=(n:number)=>value(n)+unit;
     const company=(id:string)=>state.teams.find((t:any)=>t.id===id)?.name;
     const editable=!!me&&!me.bankrupt&&state.phase==='running'&&!busy;
@@ -44,7 +44,10 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
         <h2>{title(d?.plan,language)||siteLabel(site,language)}</h2>
         {d?.plan&&<div className="desk-address"><MapPin size={14}/>{siteLabel(site,language)}</div>}
         {d&&stat(d.status==='sold'?c('原业主','Former owner'):c('产权公司','Owner'),company(d.company))}
-        {mine&&d.lastTender&&<p className="estate-hint">{c('上轮流标，托管款已全额退回。可调整预算后重新招标。','No award. Escrow was refunded in full. Review the budget to retender.')}</p>}
+        {mine&&d.lastTender&&<p className="estate-hint">
+            {c('上轮流标，已全额退回 ','Previous escrow refunded in full · ')}{cash(d.lastTender.cap)}
+            {d.lastTender.plan===plan&&d.lastTender.suggested!=null&&<><br/>{c('建议新预算 ','Suggested cap ')}{cash(d.lastTender.suggested)}</>}
+            <br/>{c('预算可调整，确认发标后才会重新托管。','You can edit this amount. Escrow starts when you publish.')}</p>}
         {d?.builder&&stat(c('承建公司','Builder'),company(d.builder))}
         {!d&&stat(c('土地价格','Land price'),cash(landPrice(lot)))}
         {mine&&d.status!=='sold'&&stat(c('已投入成本','Carrying cost'),cash(d.book))}

@@ -24,7 +24,7 @@ test('failed review retenders the same site with clean bid state and no extra dr
     assert.equal(r.projects.length,1);
     stepSolo(r);
     const q=r.projects.at(-1);
-    assert.deepEqual([q.rebidOf,q.site,q.tenderRound,q.closes,q.fundingLimit,q.catalogId],[p.id,p.site,2,114,58,p.catalogId]);
+    assert.deepEqual([q.rebidOf,q.site,q.tenderRound,q.closes,q.fundingLimit,q.catalogId],[p.id,p.site,2,114,61,p.catalogId]);
     assert.deepEqual([...projectSites(r.projects)],[[q.id,p.site]]);
     assert.deepEqual(r.pool,pool);
     assert.deepEqual(q.bids,{});
@@ -50,6 +50,7 @@ test('legacy unawarded projects retry twice, with no duplicate pin or retry in f
     stepSolo(r,200);
     assert.deepEqual(r.projects.map(j=>j.openedAt),[45,114,183]);
     assert.equal(r.projects.at(-1).rebidAt,undefined);
+    assert.deepEqual(r.projects.map(p=>p.fundingLimit),[58,61,64]);
     assert.equal(projectSites(r.projects).size,1);
     const short=startSolo('cash');
     short.teams[1].bot=false;short.solo.paused=false;
@@ -107,7 +108,7 @@ test('developer keeps full refund until the owner elects to retender, with a rev
     playSolo(r,'estate_post',{site,revision:d.revision,plan:'homes',amount:48});
     const id=d.project;
     stepSolo(r,69);
-    assert.deepEqual(d.lastTender,{plan:'homes',cap:48});
+    assert.deepEqual(d.lastTender,{plan:'homes',cap:48,round:1,suggested:50,closedAt:45});
     assert.equal(d.escrow,0);
     assert.equal(d.status,'parcel');
     assert.equal(r.projects.filter(j=>j.developer).length,1);

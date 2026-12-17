@@ -1,4 +1,5 @@
 'use client';
+import { cityName } from '../lib/city-lobby.mjs';
 import RetenderStatus from './retender-status';
 import { isCareer, timeLeft, timeUnit } from '../lib/calendar.mjs';
 import { useEffect, useRef, useState } from 'react';
@@ -135,7 +136,8 @@ export default function CityDesk(props:any){
     const open=world.filter(m=>m.project.state==='open');
     const lastSite=useRef('');
     const [filter,setFilter]=useState('all');
-    const [choice,setChoice]=useState(()=>city.focus.id||open[0]?.project.id||world[0]?.project.id||'');
+    const residentOffer=state.career?.world&&open.find(m=>state.teams.some((t:any)=>t.bot&&t.id===m.project.developer));
+    const [choice,setChoice]=useState(()=>city.focus.id||residentOffer?.project.id||open[0]?.project.id||world[0]?.project.id||'');
     const [request,setRequest]=useState({id:choice,serial:choice?1:0});
     const [menu,setMenu]=useState(false);
     const [folded,setFolded]=useState(false);
@@ -259,7 +261,7 @@ export default function CityDesk(props:any){
                 aria-label={folded?c('展开项目栏','Show inspector'):c('收起项目栏','Hide inspector')} onClick={()=>setFolded(!folded)}>
                 <ChevronRight size={18}/>{folded&&<span>{active?.site||c('项目','Site')}</span>}
             </button>
-            <div className="desk-city"><ScanLine size={17}/>{c('云湾市','Cloud Bay')}{state.career&&' · '+state.code+' · '+state.teams.filter((t:any)=>!t.bot).length+c(' 家玩家公司',' firms')}<span>{c('拖动平移 · 滚轮缩放 · 右键旋转','Drag · Scroll · Right-drag to orbit')}</span></div>
+            <div className="desk-city"><ScanLine size={17}/>{cityName(state,language)}{state.career&&' · '+state.code+' · '+state.teams.filter((t:any)=>!t.bot).length+c(' 家玩家公司',' firms')}<span>{c('拖动平移 · 滚轮缩放 · 右键旋转','Drag · Scroll · Right-drag to orbit')}</span></div>
         </div>
         <aside id="map-inspector" className="desk-side" key={(active?.project.id||'none')+':'+active?.project.state}>
             <div className="desk-select"><HardHat size={19}/><select aria-label={c('选取项目','Select site')} value={active?.project.id||''} onChange={e=>focus(e.target.value)}>
