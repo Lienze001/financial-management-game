@@ -64,3 +64,25 @@ assert.equal(visible.properties[0].escrow,48);
 assert.equal(visible.me.cash,current.me.cash-48);
 assert.equal(visible.projects.find(x=>x.id===p.id).bids,undefined);
 console.log('Shared career D1 passed: contested plot, private team, four seats, stale writes, duplicate requests, delegated tender and sealed rival bid.');
+
+// Test a second site so the original delegated tender and escrow stay intact.
+const second=cityPlan().find(l=>l.use==='vacant'&&l.zone==='E'&&l.col>=6&&!visible.projects.some(p=>p.site===l.site)&&l.site!==site).site;
+const land=await act(owner,visible,'land_buy',{site:second});
+assert.equal(land.status,200,land.error);
+const build=await act(ops,land,'estate_build',{site:second,revision:0,plan:'depot'});
+assert.equal(build.status,200,build.error);
+const buy=await act(ops,build,'equipment_buy',{asset:'eq6',assetRevision:0});
+assert.equal(buy.status,200,buy.error);
+const asset=buy.institutions.equipment.find(e=>e.id==='eq6');
+const change={asset:asset.id,assetRevision:asset.revision,project:'owned-'+second};
+assert.equal((await act(finance,buy,'equipment_dispatch',change)).status,400);
+const dispatched=await act(ops,buy,'equipment_dispatch',change);
+assert.equal(dispatched.status,200,dispatched.error);
+const onSite=(await state(pm)).institutions.equipment.find(e=>e.id===asset.id);
+assert.equal(onSite.project,change.project);
+assert.equal((await act(ops,dispatched,'equipment_dispatch',{...change,project:null})).status,400);
+const recalled=await act(ops,dispatched,'equipment_dispatch',{...change,project:null,assetRevision:onSite.revision});
+assert.equal(recalled.status,200,recalled.error);
+assert.equal(recalled.institutions.equipment.find(e=>e.id===asset.id).project,null);
+assert.equal((await state(rival)).properties.find(d=>d.site===second).buildSavings,undefined);
+console.log('Shared career D1 passed equipment dispatch, role controls, stale conflicts and recall.');

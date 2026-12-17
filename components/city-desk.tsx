@@ -1,7 +1,10 @@
 'use client';
 import { isCareer, timeLeft, timeUnit } from '../lib/calendar.mjs';
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
+import Institutions from './institutions';
+import SpecialtySavings from './specialty-savings';
+import { SiteEquipment } from './fleet';
+import { Truck, Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
 import { DevelopmentPanel, Portfolio } from './development';
 import { mapProjects, Viewport } from './city-map';
 import { cityPlan, completion, districtName, ringsFor, siteLabel, stageOf, workKind } from '../lib/city-sites.mjs';
@@ -16,7 +19,7 @@ import ProjectPayments from './project-payments';
 import JointBid from './joint-bid';
 
 const clock=(t:number)=>Math.floor(Math.max(0,t)/60)+':'+String(Math.max(0,Math.floor(t))%60).padStart(2,'0');
-const num=(n:number)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:1});
+const num=(n:number, digits=1)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:digits});
 const wording=(language:string)=>(zh:string,en:string)=>translate(language==='zh'?zh:en,language);
 const statuses:Record<string,[string,string]>={
     parcel:['待开发','Owned land'],all:['全部','All'],open:['竞标中','Open'],building:['施工中','Building'],done:['已完工','Completed'],
@@ -59,12 +62,14 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
         </div>}
         {open && <>
             <div className="desk-cost">
-                <div>{c('本公司估算','Est. cost')}<b>{est?num(est.base)+unit:'—'}</b></div>
-                <div>{c('预计工期','Duration')}<b>{est?.duration??p.duration}{timeUnit(state)}</b></div>
+                <div>{c('本公司估算','Est. cost')}<b>{est?num(est.base,2)+unit:'—'}</b></div>
+                <div>{isCareer(state)?c('基础工期','Base time'):c('预计工期','Duration')}<b>{est?.duration??p.duration}{timeUnit(state)}</b></div>
                 <div>{c('施工队','Crew')}<b>{p.crewSlots||1}</b></div>
             </div>
             <div className="desk-line"><span>{c('公开金额区间','Published range')}</span><strong>{tr(p.magnitude)}</strong></div>
-            {est&&<div className="desk-line"><span>{c('首笔支出','Up front')}</span><strong>{num(est.initial??est.base)}{unit}</strong></div>}
+            {est&&<div className="desk-line"><span>{c('首笔支出','Up front')}</span><strong>{num(est.initial??est.base,2)}{unit}</strong></div>}
+            <SpecialtySavings savings={est?.savings} language={language}/>
+            {me&&est&&<SiteEquipment {...shared} job={{...p,duration:est.duration}} setTab={setTab} preview/>}
             {me&&est&&!p.myJointBid&&!p.myJointOffers?.length&&<form className="desk-quote" onSubmit={e=>{
                 e.preventDefault();
                 if(!reason&&!locked&&amount!=='')act('bid',{project:id,amount});
@@ -98,6 +103,8 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
                 <div className="progress"><i style={{width:completion(p)+'%'}}/></div>
                 {building&&<p>{p.blocked||p.holdUntil>state.time?c('暂停施工','On hold'):c('剩余工作量','Work remaining')+' '+Math.ceil(p.remaining)+timeUnit(state)}</p>}
             </>}
+            <SpecialtySavings savings={p.awardSavings} language={language} locked/>
+            {building&&participates(p,me?.id)&&<SiteEquipment {...shared} job={p} setTab={setTab}/>}
             {p.earned!=null&&p.state==='done'&&<div className="desk-line"><span>{c('项目利润','Project profit')}</span><b>{num(p.earned)}{unit}</b></div>}
             {p.reason&&<p>{tr(p.reason)}</p>}
             {me&&participates(p,me.id)&&<button className="wide" onClick={()=>setTab('company')}>{c('管理公司项目','Manage projects')}</button>}
@@ -183,6 +190,7 @@ export default function CityDesk(props:any){
     if(state.host)actions.push(['host',c('房间控制','Room controls'),Settings2]);
     if(me)actions.push(['company',c('我的公司','Company'),Building2]);
     if(me&&(state.canDevelop||state.properties?.length))actions.push(['estate',c('土地开发','Property'),Sprout]);
+    if(me&&isCareer(state))actions.push(['fleet',c('施工设备','Equipment'),Truck]);
     if(me||state.host)actions.push(['finance',c('银行与财务','Finances'),Landmark]);
     if(!s&&me)actions.push(['people',state.career?c('公司管理','Management'):c('成员与审批','Team & approvals'),Users]);
     actions.push(['tenders',c('标书档案','Contracts'),ListFilter]);
@@ -260,6 +268,7 @@ export default function CityDesk(props:any){
         {sheet&&<div className="desk-shade" onClick={close}>
             <div key={tab} className="desk-sheet" role="dialog" aria-label={sheet[1]} onClick={e=>e.stopPropagation()}>
                 <div className="desk-sheet-head"><b>{sheet[1]}</b><button onClick={close} aria-label={c('返回地图','Back to map')}><X size={19}/></button></div>
+                {tab==='fleet'&&<Institutions state={state} language={language} busy={props.busy} act={props.act} fleetOnly/>}
                 {tab==='estate'&&<Portfolio state={state} language={language} visit={visit} showLand={()=>{close();apply('land');}}/>}
                 {children}
             </div>

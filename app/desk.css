@@ -176,3 +176,16 @@ body:has(.desk-root){overflow:hidden}
 }
 @media(min-width:640px) and (max-width:700px){.desk-brand b{display:none}}
 @media(max-width:639px){.desk-fold{display:none}}
+
+.site-equipment{display:grid;gap:7px;border:1px solid var(--line);border-radius:9px;padding:12px;margin:12px 0;font-size:12px;background:var(--bg);color:var(--muted);line-height:1.5}
+.site-equipment strong{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:13px}
+.site-equipment b{color:var(--ink)}
+.site-equipment .desk-line button{color:var(--accent);padding:0;background:none;border:none;min-height:24px}
+.site-equipment>button,.fleet-actions button{padding:7px;font-size:12px}
+.fleet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0}
+.fleet-actions strong{color:var(--accent);font-size:13px}
+.fleet-actions small{color:var(--muted)}
+
+.specialty-savings{font-size:12px;line-height:1.6;background:var(--tint);padding:10px 12px;border-radius:9px;margin:10px 0}
+.specialty-savings .desk-line{flex-wrap:wrap;gap:2px 6px}
+.specialty-savings b{color:var(--accent)}

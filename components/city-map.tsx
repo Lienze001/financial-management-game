@@ -1,6 +1,7 @@
+'use client';
+import { buildId } from '../lib/fleet.mjs';
 import { isCareer, timeLeft } from '../lib/calendar.mjs';
 
-'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, ChevronDown, Crosshair, Expand, MapPin, Minus, Plus, RotateCcw, RotateCw, Scan, Shrink } from 'lucide-react';
 import { cityLang, cityPlan, ringsFor, completion, districtName, lotAt, projectSites, siteLabel } from '../lib/city-sites.mjs';
@@ -310,7 +311,7 @@ export function mapProjects(state:any,city:Controller):Mark[]{
         const lot=lotAt(d.site);
         if(!lot)continue;
         const phase=d.status==='parcel'?'parcel':d.status==='building'?'building':d.status==='halted'?'terminated':'done';
-        items.push({site:d.site,lot,project:{id:'owned-'+d.site,property:d,archived:true,
+        items.push({site:d.site,lot,project:{id:buildId(d.site),property:d,archived:true,
             state:phase,total:d.total,remaining:d.remaining,catalogId:d.catalogId,contractor:state.teams.find((t:any)=>t.id===d.builder)?.name,
             name:(PLANS as any)[d.plan]?.title[0]||'待开发地块'}});
     }

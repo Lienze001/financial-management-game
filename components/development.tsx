@@ -1,5 +1,7 @@
 'use client';
 import { timeLeft, timeUnit, intervalCopy } from '../lib/calendar.mjs';
+import SpecialtySavings from './specialty-savings';
+import { SiteEquipment } from './fleet';
 import {useState} from 'react';
 import {Building2, KeyRound, HardHat, Gavel, Check, MapPin, Sprout, ArrowRight} from 'lucide-react';
 import {ActionControl} from './company-access';
@@ -23,7 +25,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
     const prior=me?.approvals?.find((a:any)=>a.action.site===site&&a.status==='pending'&&a.expiresAt>state.time);
     const pending=(n:number)=>me?.members?.length>1&&n>=me.approvalThreshold;
     const blocked=(type:string)=>!editable||!me.permissions?.includes(type)||!!prior;
-    const quote=me?developmentQuote(lot,plan,me):null;
+    const quote=me?developmentQuote(lot,plan,me,state):null;
     const cap=budget===''?(quote?.budget??0):Number(budget);
     const spec=(PLANS as any)[plan];
     const canBuild=me&&me.crewUsed<1+me.levels.crew&&(me.restUntil||0)<=state.time;
@@ -45,6 +47,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
         {d?.builder&&stat(c('承建公司','Builder'),company(d.builder))}
         {!d&&stat(c('土地价格','Land price'),cash(landPrice(lot)))}
         {mine&&d.status!=='sold'&&stat(c('已投入成本','Carrying cost'),cash(d.book))}
+        {mine&&<SpecialtySavings savings={d.buildSavings} language={language} locked/>}
         {mine&&d.escrow>0&&stat(c('已托管','Held in escrow'),cash(d.escrow))}
         {prior&&<button className="estate-action" onClick={()=>setTab('people')}><Check size={16}/>{c('待审批 · 查看申请','Pending approval · Review')}</button>}
         {!state.canDevelop&&<p>{c('固定合同挑战保留原有目标。进入建筑王朝或联机房间即可购地。','Land development is available in Construction Dynasty and multiplayer.')}</p>}
@@ -66,7 +69,9 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
                 {stat(c('自建出售毛利','Self-build margin'),cash(quote.sale-quote.cost-quote.land))}
             </div>
             {stat(c('自建成本','Build cost'),cash(quote.cost))}
-            {stat(c('预计工期','Build time'),quote.seconds+timeUnit(state))}
+            {stat(quote.savings?c('基础工期','Base time'):c('预计工期','Build time'),quote.seconds+timeUnit(state))}
+            <SpecialtySavings savings={quote.savings} language={language}/>
+            <SiteEquipment {...{state,language,act,busy,setTab}} preview job={{duration:quote.seconds,catalogId:spec.template}}/>
             {d&&<>
                 <ActionControl actionType="estate_build" className="estate-action primary" disabled={blocked('estate_build')||!canBuild||me.cash<quote.cost}
                     onClick={()=>doIt('estate_build',{plan})}><HardHat size={16}/>{submit(quote.cost,c('自行建造','Build in-house'))}</ActionControl>
@@ -91,6 +96,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
             {stat(c('施工进度','Progress'),completion(p)+'%')}
             <div className="progress"><i style={{width:completion(p)+'%'}}/></div>
             {stat(c('剩余工作量','Work remaining'),Math.ceil(p.remaining)+timeUnit(state))}
+            {mine&&d.status==='building'&&<SiteEquipment {...{state,language,act,busy,setTab}} job={p}/>}
             <p>{p.blocked?c('承包商资金不足，施工暂停','Contractor short of funds'):c('竣工后业主可决定出售或出租。','The owner can sell or lease at handover.')}</p>
         </>}
         {mine&&state.canDevelop&&['ready','leased'].includes(d.status)&&<>

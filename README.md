@@ -65,6 +65,16 @@ Vacant land is available for development. New builds progress through excavation
 - **同城链接** 用于另开一家独立公司，朋友可以用自己的资金和施工队竞标。
 - **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，长期经营在 45 小时后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 小时收一次租金，停租后仍可出售。
 
+### 长期经营的专业和设备 · Career specialties and equipment
+
+五个专业可以并行培训，等级不封顶，每级 40 小时，费用为 4 万美元 × 目标等级。按公司等级超出项目要求的级数 n 计算，n 最小为 0，计价最多取 20。专业节省比例为 `2.4n / (100 + n)`，超 5、10、20 级分别省约 11.43%、21.82%、40%。跨专业项目取所需专业的平均值。与成本控制和供应链合计，施工成本最低为原价的 60%。中标或自建开工时锁定成本，地价、租金、售价不变。专业成长评分在 6 级达到满分。
+
+运营经理可以从设备市场或地图派机、转派和调回。每个工地最多一台，开工时自动选取效率最高的空闲设备。全新匹配设备提速 24%，其他机型提速 8%，效率随成色下降。施工期间产生维护费，闲置仍计折旧。竣工自动调回。
+
+All five specialties can train in parallel with no level cap. Each level takes 40 hours and costs $40,000 × the target level. For levels above requirements, clamp n to 0–20. The savings rate is `2.4n / (100 + n)`. Average the rates across required specialties. Construction costs stay at or above 60% of original cost including cost control and procurement, and lock at award or self-build start. Land, rent and sale prices stay unchanged. Specialty growth points peak at level 6.
+
+Operations managers can dispatch, move and recall equipment. Each site gets at most one machine, initially the best available idle unit. A new matching machine gives 24% extra speed, other types 8%. Wear reduces the benefit. Working machines incur maintenance, idle machines still depreciate. Machines return on completion.
+
 ### 随时换人 · Changing players
 
 在「公司管理 → 成员交接」中，总经理可以为任一成员选择「换人」，也可选择「交接我的岗位」。把交接链接私发给接任者。接任者输入新昵称并确认后，原成员立即失去访问权限。公司资金、土地、在建合同和操作记录都保留。单次链接 30 分钟内有效，每家公司同时保留一条。总经理可撤销或重新生成。调岗、人员变动或更新邀请都会取消待接手的链接。
