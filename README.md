@@ -26,7 +26,7 @@ No ChatGPT login required · Solo career and scenarios · 1–4 players per comp
 
 ## ✨ 游戏特色 · Highlights
 
-- **Construction Dynasty · 建筑王朝**　从 160 万美元起步，逐年经营一家建筑公司。Grow a company across 12-minute years.
+- **Construction Dynasty · 建筑王朝**　用 160 万美元起家，独自或合伙买地建楼、发标与收租。Grow a company alone or with partners across 12-minute years.
 - **Bid or Bust · 不中标就破产**　进入联机大厅，和朋友一起投标。Run a business with friends in 15–20 minute rounds.
 - **Cash Crunch · 老板，回款呢？**　用 48 万美元撑过六分钟，在三份合同中拿下并完成至少两份。Collect $750k and finish with at least $480k in net cash.
 
@@ -53,7 +53,19 @@ Take a copy of your career company into a fictional crisis inspired by 1973, 200
 
 Cloud Bay is your workspace once trading starts. Select a yellow parcel or pin, enter a price in the inspector and submit a sealed bid. Use the left side for company, finance and approvals. Drag to pan, scroll or pinch to zoom, and right-drag to orbit. Select a yellow point on the overview to jump to another tender. On mobile the inspector sits below the map.
 
-Vacant land awaits future tenders. New builds progress through excavation, foundations, framing and cladding to handover. Retrofits keep the existing building. Completed projects stay on the map between years in Construction Dynasty.
+Vacant land is available for development. New builds progress through excavation, foundations, framing and cladding to handover. Retrofits keep the existing building. Completed projects stay on the map between years in Construction Dynasty.
+
+## 🏗️ 合伙经营与地产开发 · Shared careers and development
+
+打开 **建筑王朝 → 经营公司 → 多人长期经营**，填写公司名和昵称。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理负责开始、暂停和进入下一年。每年 12 分钟，所有人离线后城市暂停。联机进度独立保存在服务器，请用原浏览器返回。
+
+- **成员邀请链接** 用于同一家公司，最多 4 人共享公司账户。总经理可以更新邀请。更换总经理后旧邀请失效。
+- **同城链接** 用于另开一家独立公司，朋友可以用自己的资金和施工队竞标。
+- **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，45 秒后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 秒收一次租金，停租后仍可出售。
+
+Open **Construction Dynasty → Run a company → Shared career**. Invite up to three partners through Management or send the city link to independent builders. The host general manager controls the clock. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
+
+Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a 45-second sealed tender. The lowest qualified contractor gets paid at handover. The developer keeps the property and can sell to the market or collect rent every 60 game seconds. In careers, property, work in progress and leases continue across years.
 
 ## 🎮 游戏预览 · Preview
 
@@ -106,6 +118,7 @@ node --test tests/*.mjs
 node node_modules/typescript/bin/tsc --noEmit --incremental false
 # With the local development server running:
 node tests/integration/local-api.mjs
+node tests/integration/career.mjs
 pnpm build
 ```
 
@@ -119,7 +132,7 @@ For a self-managed Cloudflare deployment, create a D1 database, apply `drizzle/0
 
 ## Scope and safety
 
-Room credentials are random bearer tokens, hashed at rest. Room state expires after seven days. Company names and scores are visible to room participants; use fictional names. A matching company name permits teammates to join, so room codes should be shared only with intended participants. The game is designed for friendly sessions, not adversarial real-money competition.
+Room credentials are random bearer tokens, hashed at rest. Bid or Bust rooms expire after seven days. Shared career cities are saved separately without this seven-day limit. Company names and scores are visible to room participants; use fictional names. Only Bid or Bust allows joining by company name. A shared career requires a private team invitation for each teammate. A city code alone lets others create a rival firm. The game is designed for friendly sessions, not adversarial real-money competition.
 
 The public source contains the full simulation only. Room data, private coursework, local backups, hidden edition code and original Git history are excluded. A clean public release history is used.
 
@@ -135,7 +148,7 @@ One company starts with **USD 1.6 million (160 game units) and 8 free ability po
 
 General manager: company design, points, upgrades, strategy and role assignments. Project manager: bids, joint bids and market information. Finance manager: budgets, reserves, borrowing and repayment. Operations manager: equipment, construction routines and workforce. All members can read company data. Solo players hold every role; two split general/project and finance/operations; three combine general/operations; four hold one role each. Existing oversized rooms retain their seats, but only the first four have operating roles; new joins are capped at four.
 
-In multiplayer companies, bids (company contract share), loans and equipment purchases at the threshold (default 50 game units), plus any financed equipment purchase, require **another** general or finance manager to approve. Requests reserve no cash and submit no bids; they expire after 120 game seconds. Live conditions are rechecked on approval. Role/threshold changes clear pending requests. Single-player companies act directly. General managers can set the threshold from 10 to 1,000,000. Approved automatic strategic tasks execute as company plans. The shared log retains the last 150 successful actions/requests in the current round.
+In multiplayer companies, land purchases, construction, tender budgets, property sales, bids (company contract share), loans and equipment purchases at the threshold (default 50 game units), plus any financed equipment purchase, require **another** general or finance manager to approve. Requests reserve no cash and submit no bids; they expire after 120 game seconds. Live conditions are rechecked on approval. Role/threshold changes clear pending requests. Single-player companies act directly. General managers can set the threshold from 10 to 1,000,000. Approved automatic strategic tasks execute as company plans. The shared log retains the last 150 successful actions/requests including earlier years in a shared career.
 
 ## Public room lobby
 

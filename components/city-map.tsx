@@ -5,11 +5,13 @@ import { Building2, ChevronDown, Crosshair, Expand, MapPin, Minus, Plus, RotateC
 import { cityLang, cityPlan, ringsFor, completion, districtName, lotAt, projectSites, siteLabel } from '../lib/city-sites.mjs';
 import { clamp, createCity, fitCamera, initialCamera, projection } from '../lib/city-renderer.mjs';
 import { members, participates } from '../lib/ownership.mjs';
+import { PLANS } from '../lib/development.mjs';
 import { translate } from '../lib/i18n.mjs';
 
 const dictionary:Record<string,string[]> = {
     city:['云湾市 · 3D 地图','Cloud Bay · 3D map','Bahía Nube · Mapa 3D','Baie Nuage · Carte 3D','क्लाउड बे · 3D मानचित्र'],
     map:['地图定位','Locate','Ubicar','Localiser','स्थान देखें'],
+    parcel:['待开发','Owned land','Terreno','Terrain','भूखंड'],
     land:['空地','Vacant','Solar','Terrain','खाली'],
     open:['竞标中','Open','Licitación','Ouvert','खुला'],
     building:['施工中','Building','En obra','En chantier','निर्माणाधीन'],
@@ -49,13 +51,13 @@ const sec=(n:number)=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 type Camera=typeof initialCamera;
 type Mark={site:string; lot:any; project:any};
 type Focus={id:string, serial:number};
-const status=(p:any)=>['open','building','done','land'].includes(p.state)?p.state:'closed';
+const status=(p:any)=>['open','building','done','land','parcel'].includes(p.state)?p.state:'closed';
 const scroll=(node:HTMLElement|null)=>node?.scrollIntoView({block:'start',behavior:'instant'});
 
 export function useCityMap(state:any,setTab:(tab:string)=>void,language:string){
     const [focus,setFocus]=useState<Focus>({id:'',serial:0});
     const [hidden,setHidden]=useState(false);
-    const sites=projectSites(state?.projects||[],state?.cityHistory);
+    const sites=projectSites(state?.projects||[],state?.cityHistory,state?.properties);
     const l=langIndex(language);
     useEffect(()=>{setFocus({id:'',serial:0}); setHidden(false);},[state?.round,state?.code]);
     function locate(id:string){
@@ -104,7 +106,7 @@ function placement(items:Mark[],active:string,p:ReturnType<typeof projection>){
 }
 
 // The inset shares world coordinates with the full canvas, including expansion belts.
-function Overview({view,items,rings,active,jump,select,lang}:any){
+function Overview({view,items,rings,active,jump,select,lang,buyable}:any){
     const half=90+rings*16;
     const outline=[[0,0],[view.width,0],[view.width,view.height],[0,view.height]].map(([x,y])=>view.ground(x,y).join(',')).join(' ');
     const blocks=useMemo(()=>{
@@ -123,7 +125,8 @@ function Overview({view,items,rings,active,jump,select,lang}:any){
                 const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
                 const dist=(m:Mark)=>Math.hypot(m.lot.x-x,m.lot.z-y);
                 const hit=marks.filter((m:Mark)=>dist(m)<6).sort((a:Mark,b:Mark)=>dist(a)-dist(b))[0];
-                if(hit)select(hit.project.id);
+                const vacant=buyable.find((m:Mark)=>dist(m)<3.19);
+                if(hit||vacant)select((hit||vacant).project.id);
                 else jump(x,y);
             }}>
         <rect x={-half} y="-64" width={half*2} height="128" fill="#536d60"/>
@@ -136,7 +139,7 @@ function Overview({view,items,rings,active,jump,select,lang}:any){
     </svg>;
 }
 
-export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=false}:{overview?:boolean;items:Mark[];world:Mark[];active?:Mark;focus:Focus;onSelect:(id:string)=>void;lang:string;wide:boolean}){
+export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=false,buyable=[]}:{buyable?:Mark[];overview?:boolean;items:Mark[];world:Mark[];active?:Mark;focus:Focus;onSelect:(id:string)=>void;lang:string;wide:boolean}){
     const l=langIndex(lang),t=(key:string)=>dictionary[key][l];
     const box=useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null);
     const renderer=useRef<ReturnType<typeof createCity>|null>(null);
@@ -242,6 +245,10 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
         const [x,z]=view.ground(e.clientX-rect.left,e.clientY-rect.top,.2);
         const hit=renderer.current?.pick(view,items,e.clientX-rect.left,e.clientY-rect.top)||items.find(({lot})=>Math.abs(x-lot.x)<(lot.zone==='R'?9:3.65)&&Math.abs(z-lot.z)<(lot.zone==='R'?2:3.65));
         if(hit)select(hit.project.id);
+        else {
+            const lot=buyable.find(m=>Math.abs(x-m.lot.x)<3.19&&Math.abs(z-m.lot.z)<3.19);
+            if(lot)onSelect(lot.project.id);
+        }
     }
     function keydown(e:React.KeyboardEvent<HTMLCanvasElement>) {
         const key=e.key.toLowerCase();
@@ -285,7 +292,7 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
                     {!pos.mini && <>{site}{current&&<span>{p.state==='open'?sec(Math.max(0,p.closes-(p.mapTime||0))):p.state==='building'?completion(p)+'%':t(p.state)}</span>}</>}
                 </button>;
             })}
-            {overview&&<Overview {...{items,rings,active,view,select,lang}} jump={(x:number,z:number)=>move({...camera,x,z})}/>}
+            {overview&&<Overview {...{items,rings,active,view,select,lang,buyable}} jump={(x:number,z:number)=>move({...camera,x,z})}/>}
             <div className="city-compass"  aria-hidden="true"><b>N</b><span style={{transform:'rotate('+camera.yaw+'rad)'}}/></div>
             <div className="city-tools">{tools.map(([key,Icon,fn])=><button type="button" key={key} title={t(key)} aria-label={t(key)} onClick={fn}><Icon size={19}/></button>)}</div>
         </>}
@@ -297,6 +304,16 @@ export function mapProjects(state:any,city:Controller):Mark[]{
         const site=city.sites.get(p.id);
         return {site,lot:lotAt(site),project:{...p,mapTime:state.time}};
     }).filter((m:Mark)=>!!m.lot);
+    for(const d of state.properties||[]){
+        const linked=items.find((m:Mark)=>m.project.id===d.project);
+        if(linked){linked.project.property=d;continue;}
+        const lot=lotAt(d.site);
+        if(!lot)continue;
+        const phase=d.status==='parcel'?'parcel':d.status==='building'?'building':d.status==='halted'?'terminated':'done';
+        items.push({site:d.site,lot,project:{id:'owned-'+d.site,property:d,archived:true,
+            state:phase,total:d.total,remaining:d.remaining,catalogId:d.catalogId,contractor:state.teams.find((t:any)=>t.id===d.builder)?.name,
+            name:(PLANS as any)[d.plan]?.title[0]||'待开发地块'}});
+    }
     const used=new Set(items.map((m:Mark)=>m.site));
     for(const p of state.cityHistory||[])if(!used.has(p.site)&&lotAt(p.site)){
         items.push({site:p.site,lot:lotAt(p.site),project:{...p,id:'past-'+p.site,archived:true}});

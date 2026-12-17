@@ -1,5 +1,6 @@
 import { localize } from '../lib/i18n.mjs';
 export default function ProjectContext({ p, language }: any) {
+    if(p.developer)return <p>{language==='zh'?'业主资金已托管。最低合格价中标，竣工后一次付款。':'Escrow funded. Lowest qualified bid wins. Full payment on delivery.'}</p>;
     if (!p.contextVersion)
         return null;
     const c = (z: string, e: string) => localize(language !== 'zh' ? e : z, language);

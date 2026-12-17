@@ -1,6 +1,7 @@
 import { lobbySummary, LOBBY_ACTIVE_MS } from '../../../lib/lobby.mjs';
 import { env } from 'cloudflare:workers';
-import { newRoom, joinCompany, tick, action, view } from '../../../lib/game.mjs';
+import { createCareer, joinCareer, tickCareer, playCareer } from '../../../lib/career.mjs';
+import { newRoom, joinCompany, view } from '../../../lib/game.mjs';
 import { teamForKey, normalizeCompanyName } from '../../../lib/team-play.mjs';
 export const dynamic = 'force-dynamic';
 const json = (v: unknown, status = 200) => Response.json(v, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -21,17 +22,18 @@ export async function POST(req: Request) {
             const rows=await env.DB.prepare("SELECT data FROM rooms WHERE created > ? AND json_extract(data,'$.lobbyPublic') = 1 AND json_extract(data,'$.phase') = 'lobby' AND json_extract(data,'$.lobbySeenAt') > ? ORDER BY created DESC LIMIT 50").bind(now-7*86400000,now-LOBBY_ACTIVE_MS).all<{data:string}>();
             return json({rooms:rows.results.map(row=>{try{return lobbySummary(JSON.parse(row.data),now);}catch{return null;}}).filter(Boolean)});
         }
-        if (b.type === 'create') {
+        if (b.type === 'create'||b.type==='career_create') {
+            const career=b.type==='career_create';
             const mode = b.gameMode ?? 'full';
             if (mode !== 'full')
                 throw Error('未知游戏版本 / Unknown game version');
             const minutes = Number(b.minutes);
-            if (![15,18,20].includes(minutes)) throw Error('时长应为15、18或20分钟 / Choose 15, 18 or 20 minutes');
+            if (!career&&![15,18,20].includes(minutes)) throw Error('时长应为15、18或20分钟 / Choose 15, 18 or 20 minutes');
             const secret = crypto.randomUUID() + crypto.randomUUID(), host = await digest(secret);
             for (let n = 0; n < 4; n++) {
                 const code = crypto.randomUUID().slice(0, 8).toUpperCase();
-                const r = newRoom(code, host, minutes, mode);
-                r.lobbyPublic = b.lobbyPublic !== false;
+                const r = career?createCareer(code,host,b.name,b.memberName):newRoom(code, host, minutes, mode);
+                r.lobbyPublic = !career&&b.lobbyPublic !== false;
                 r.lobbySeenAt = Date.now();
                 const result = await env.DB.prepare('INSERT OR IGNORE INTO rooms (code,data,version,created) VALUES (?,?,0,?)').bind(code, JSON.stringify(r), Date.now()).run();
                 if (result.meta.changes)
@@ -42,28 +44,31 @@ export async function POST(req: Request) {
         const code = String(b.code || '').trim().toUpperCase();
         if (!/^[A-F0-9]{8}$/.test(code))
             throw Error('请输入 8 位房间码');
-        const join = b.type === 'join';
+        const careerJoin=['career_team','career_rival'].includes(b.type);
+        const join = b.type === 'join'||careerJoin;
         let secret = join ? crypto.randomUUID() + crypto.randomUUID() : token;
         if (!secret)
             return json({ error: '请先加入房间' }, 401);
         let key = await digest(secret);
         let name = normalizeCompanyName(b.name);
-        if (join && (!name || name.length > 16))
+        if (join && !careerJoin && (!name || name.length > 16))
             throw Error('公司名称需要 1–16 个字符');
         for (let n = 0; n < 12; n++) {
             const row = await env.DB.prepare('SELECT data,version,created FROM rooms WHERE code=?').bind(code).first<{data:string,version:number,created:number}>();
             if (!row)
                 return json({ error: '房间不存在，请检查房间码' }, 404);
-            if (Date.now() - row.created > 7 * 86400000)
-                return json({ error: '房间已超过 7 天有效期' }, 410);
             let r = JSON.parse(row.data);
+            if(join&&!!r.career!==careerJoin)throw Error('请检查游戏模式 / Check the game mode');
+            if (!r.career && Date.now() - row.created > 7 * 86400000)
+                return json({ error: '房间已超过 7 天有效期' }, 410);
             if(r.gameMode && r.gameMode !== 'full')return json({error:'This room is not available in the public game / 该房间不属于公开版本'},410);
             if (!join && r.host !== key && !teamForKey(r, key))
                 return json({ error: '凭证无效，请使用原浏览器或重新加入' }, 403);
             if(r.contextVersion==null && r.classroomVersion){r.contextVersion=r.classroomVersion;for(const p of r.projects)if(p.classroomVersion)p.contextVersion=p.classroomVersion;}
-            tick(r);
+            tickCareer(r);
             if(r.phase==='lobby' && key===r.host) r.lobbySeenAt=Date.now();
-            if (join)
+            if(careerJoin)joinCareer(r,key,b);
+            else if (join)
                 joinCompany(r, crypto.randomUUID(), key, name, b.memberName);
             else if (b.type !== 'state') {
                 if (!b.requestId || typeof b.requestId !== 'string')
@@ -72,7 +77,7 @@ export async function POST(req: Request) {
                 if (!r.processed.includes(op)) {
                     if (!['guide_step', 'lobby_ready'].includes(b.type) && teamForKey(r, key)?.collaborators?.length && !Number.isInteger(b.teamRevision))
                         throw Error('队友已更新公司，请刷新页面后重试 / Refresh to load the shared company state');
-                    action(r, key, b);
+                    playCareer(r, key, b);
                     r.processed.push(op);
                     r.processed = r.processed.slice(-300);
                 }

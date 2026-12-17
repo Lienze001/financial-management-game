@@ -12,7 +12,7 @@ const names: Record<string,string[]> = {
     cash:['老板，回款呢？','Cash Crunch'], story:['蓝图之外','Beyond the Blueprint']
 };
 const descriptions: Record<string,string[]> = {
-    free:['从一家小承包商起步。组建施工队，添置设备，把每一年的积累带进下一年。','Build a contractor from the ground up. Hire crews and grow your fleet year after year.'],
+    free:['独自创业或与朋友合伙经营。买地开发、承接工程，把每一年的积累带进下一年。','Build a company alone or with friends. Develop land and win contracts year after year.'],
     multi:['与朋友组队，和其他公司同场竞标。每家公司由 1 到 4 名玩家经营。','Compete for sealed bids with friends. Run each company solo or with up to three partners.'],
     cash:['手握 48 万美元，面对三份合同。赶在资金耗尽前，收回第一笔工程款。','Three contracts and $480,000. Get paid before you run out of working capital.']
 };
@@ -64,7 +64,7 @@ export function SaveWarning({solo}:{solo:Solo}) {
     return solo.warning ? <p role="alert" className="error">{solo.zh?'本机存档不可用。请检查浏览器存储空间和权限。':'Cannot access local saves. Check browser permissions and storage.'}</p> : null;
 }
 
-export function ModeHub({solo}:{solo:Solo}) {
+export function ModeHub({solo,network}:{solo:Solo;network?:React.ReactNode}) {
     const { screen, saves, go, launch, zh } = solo;
     const lang = zh ? 0 : 1;
     const [name, setName] = useState('');
@@ -80,17 +80,19 @@ export function ModeHub({solo}:{solo:Solo}) {
                 <p>{zh?'标中了，楼盖好了。钱，什么时候到账？':'You won the bid. You built it. When do you get paid?'}</p></div>
             <div className="mode-grid">{['free','multi','cash'].map(key=>
                 <article key={key} className="mode-card"><Scene kind={key}/>
-                    <div className="mode-copy"><span className="mode-label">{zh?names[key][1]:({free:'Solo career',multi:'Online multiplayer',cash:'Solo challenge'} as any)[key]}</span>
+                    <div className="mode-copy"><span className="mode-label">{zh?names[key][1]:({free:'Solo & shared career',multi:'Online multiplayer',cash:'Solo challenge'} as any)[key]}</span>
                         <h2>{names[key][lang]}</h2><p>{descriptions[key][lang]}</p>
                         <button className="primary" onClick={()=>go(key as 'free'|'multi'|'cash')}>{zh?({free:'经营公司',multi:'进入联机大厅',cash:'挑战回款'} as any)[key]:({free:'Run a company',multi:'Enter lobby',cash:'Take the challenge'} as any)[key]}</button>
                     </div>
                 </article>)}</div>
         </> : <>
             <div className="mode-back"><button onClick={()=>go()}>{zh?'返回模式选择':'All modes'}</button></div>
-            <div className="mode-intro"><span className="mode-label">{zh?names[screen][1]:screen==='story'?'Story mode':'Solo'}</span><h1>{names[screen][lang]}</h1>
+            <div className="mode-intro"><span className="mode-label">{zh?names[screen][1]:screen==='story'?'Story mode':screen==='free'?'Solo & shared career':'Solo'}</span><h1>{names[screen][lang]}</h1>
                 {screen==='story' && <p>{zh?'带着自己的公司，回到危机发生的那一年。你能带它活下来吗？':'Take your company into a crisis year. Can you keep it alive?'}</p>}</div>
         </>}
+        {screen==='free'&&network}
         {(screen==='free'||screen==='cash') && <section className="panel career-entry">
+            {screen==='free'&&<h2>{zh?'本机单人经营':'Local solo career'}</h2>}
             {saves[screen] && <>
                 <h2>{screen==='free'?(zh?'第 '+career.year+' 年':'Year '+career.year):'Cash Crunch'} · {saves[screen].finished?(zh?'已结算':'Finished'):clock(saves[screen].time)}</h2>
                 <Summary company={saves[screen]} zh={zh}/>

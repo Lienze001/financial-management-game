@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
+import { DevelopmentPanel, Portfolio } from './development';
 import { mapProjects, Viewport } from './city-map';
 import { cityPlan, completion, districtName, ringsFor, siteLabel, stageOf, workKind } from '../lib/city-sites.mjs';
 import { members, participates } from '../lib/ownership.mjs';
@@ -17,7 +18,7 @@ const clock=(t:number)=>Math.floor(Math.max(0,t)/60)+':'+String(Math.max(0,Math.
 const num=(n:number)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:1});
 const wording=(language:string)=>(zh:string,en:string)=>translate(language==='zh'?zh:en,language);
 const statuses:Record<string,[string,string]>={
-    all:['全部','All'],open:['竞标中','Open'],building:['施工中','Building'],done:['已完工','Completed'],
+    parcel:['待开发','Owned land'],all:['全部','All'],open:['竞标中','Open'],building:['施工中','Building'],done:['已完工','Completed'],
     terminated:['已终止','Terminated'],unsold:['未授标','Unawarded'],own:['我的项目','My projects'],land:['空地','Vacant']
 };
 const kinds:Record<string,[string,string]>={
@@ -40,11 +41,8 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
     const contractor=p.contractor||(p.owner?members(p).map((m:any)=>state.teams.find((t:any)=>t.id===m.id)?.name).filter(Boolean).join(' + '):'');
     const shared={state,language,busy,act,p};
     const next=<button className="desk-next" onClick={goOpen}>{c('查看在招项目','Browse open tenders')}<ChevronRight size={16}/></button>;
-    if(p.state==='land')return <div className="site-inspect">
-        <span className="desk-tag pin-land"><Sprout size={16}/>{c('待开发','Undeveloped')}</span>
-        <h2>{siteLabel(site,language)}</h2>
-        <p>{c('这里还没有建设计划。业主发布新建项目时，地块会出现黄色标记。','No development scheduled. A yellow marker appears when an owner opens a tender.')}</p>{next}
-    </div>;
+    if(p.state==='land'||p.property&&(p.developer===me?.id||p.archived))
+        return <DevelopmentPanel {...{mark,state,language,act,busy,setTab,goOpen}}/>;
     const kind=workKind(p);
     const stage=kind==='new'?[null,c('基坑开挖','Excavation'),c('基础施工','Foundations'),c('主体结构','Structure'),c('外立面施工','Cladding')][stageOf(p)]:c(...kinds[kind]);
     return <div className="site-inspect">
@@ -54,6 +52,10 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
         </div>
         <h2>{tr(p.name)}</h2>
         <div className="desk-address"><MapPin size={15}/>{siteLabel(site,language)}<span>{c(...kinds[kind])}</span></div>
+        {p.developer&&<div className="estate-forecast">
+            <strong>{c('业主发标','Developer tender')} · {state.teams.find((t:any)=>t.id===p.developer)?.name}</strong>
+            <p>{c('预算上限','Budget cap')} {p.limit}{unit} · {c('最低合格价中标，竣工一次付款。','Lowest qualified bid. Payment at handover.')}</p>
+        </div>}
         {open && <>
             <div className="desk-cost">
                 <div>{c('本公司估算','Est. cost')}<b>{est?num(est.base)+unit:'—'}</b></div>
@@ -69,19 +71,20 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
                 <label htmlFor={'price-'+id}>{c('密封报价（万美元）','Sealed bid (USD 10k)')}</label>
                 <div className="desk-prices">{[1.2,1.38,1.55].map(k=>{
                     const price=String(Math.ceil(est.base*k));
-                    return <button type="button" key={k} aria-pressed={String(amount)===price} onClick={()=>change(price)}>
+                    return <button type="button" key={k} disabled={Number(price)>p.limit} aria-pressed={String(amount)===price} onClick={()=>change(price)}>
                         +{Math.round((k-1)*100)}% <b>{price}</b></button>;
                 })}</div>
-                <input id={'price-'+id} type="number" inputMode="numeric" required min={p.legacyMin||1} max={p.legacyMax||1000000} step={1}
+                <input id={'price-'+id} type="number" inputMode="numeric" required min={p.legacyMin||1} max={p.limit||p.legacyMax||1000000} step={1}
                     value={amount} placeholder={c('输入整数报价','Enter a whole number')} onChange={e=>change(e.target.value)}/>
                 <div className="desk-submit">
-                    <ActionControl type="submit" actionType="bid" className="primary" disabled={locked||!!reason||amount===''}><Gavel size={18}/>
+                    <ActionControl type="submit" actionType="bid" className="primary" disabled={locked||!!reason||amount===''||Number(amount)>p.limit}><Gavel size={18}/>
                         {p.myBid!=null?c('修改报价','Update bid'):c('提交投标','Submit bid')}</ActionControl>
                     {p.myBid!=null&&<ActionControl type="button" actionType="withdraw" disabled={locked} onClick={()=>act('withdraw',{project:id})}>{c('撤回','Withdraw')}</ActionControl>}
                 </div>
                 {p.myBid!=null?<div className="desk-confirm"><Check size={16}/>{c('已提交','Submitted')} {p.myBid}{unit}</div>:
                     state.solo?.paused&&!state.time&&<small>{c('首次投标后自动开始计时','First bid starts the clock')}</small>}
             </form>}
+            {Number(amount)>p.limit&&<p className="desk-reason">{c('报价超过业主预算','Above client budget')}</p>}
             {reason&&<p className="desk-reason">{reason}</p>}
             {me&&est&&<details><summary>{c('资金预检与毛利','Funding & margins')}</summary><BidFunding state={state} project={p} language={language} amount={amount}/></details>}
         </>}
@@ -102,7 +105,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
         {!p.archived&&<>
             <ProjectCompliance {...shared}/>
             <ProjectGuarantee {...shared}/>
-            {state.jointVersion&&me&&open?<details open={!!(p.myJointBid||p.myJointOffers?.length)}><summary>{c('联合投标','Joint bid')}</summary><JointBid {...shared}/></details>:null}
+            {!p.developer&&state.jointVersion&&me&&open?<details open={!!(p.myJointBid||p.myJointOffers?.length)}><summary>{c('联合投标','Joint bid')}</summary><JointBid {...shared}/></details>:null}
             <details><summary>{c('招标要求与付款节点','Terms & payments')}</summary>
                 <ProjectContext p={p} language={language}/><ProjectPayments project={p} language={language} time={state.time}/>
             </details>
@@ -128,12 +131,21 @@ export default function CityDesk(props:any){
     const settings=useRef<HTMLDivElement>(null);
     const close=()=>{setMenu(false);setTab('market');};
     const matches=(key:string)=>key==='land'?land:world.filter(({project:p})=>key==='all'||
-        (key==='own'?(participates(p,me?.id)||(p.archived&&me&&p.company===me.id)||p.myBid!=null||!!p.myJointBid):p.state===key));
+        (key==='own'?(participates(p,me?.id)||(p.archived&&me&&p.company===me.id)||(me&&p.property?.company===me.id)||p.myBid!=null||!!p.myJointBid):p.state===key));
     const shown=matches(filter);
     const selected=shown.find(m=>m.project.id===choice);
     const list=shown.slice().sort((a,b)=>Number(b.project.state==='open')-Number(a.project.state==='open')||
         (a.project.closes??Infinity)-(b.project.closes??Infinity));
     const active=selected||list[0];
+    const priorSite=useRef<string>('');
+    useEffect(()=>{
+        // A purchase, award or failed tender can change both the ID and layer.
+        // Preserve the physical location, including changes made by teammates.
+        const changed=world.find(m=>m.site===priorSite.current&&m.project.property);
+        if(!selected&&changed&&choice){
+            setFilter('all');setChoice(changed.project.id);
+        }else priorSite.current=active?.site||'';
+    },[choice,active?.site,selected?.project.id,state.properties]);
     const focus=(id:string)=>{setFolded(false);setChoice(id);setRequest(r=>({id,serial:r.serial+1}));};
     function apply(k:string){
         setFilter(k);
@@ -157,18 +169,28 @@ export default function CityDesk(props:any){
         document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
         return ()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside);};
     },[]);
+    function visit(site:string){
+        const m=world.find(m=>m.site===site);
+        if(m){close();setFilter('all');focus(m.project.id);}
+    }
+    function selectMap(id:string){
+        if(id.startsWith('land-')&&filter!=='land'){lastSite.current=choice;setFilter('land');focus(id);}
+        else{setFolded(false);setChoice(id);}
+    }
     const actions:[string,string,typeof Activity][]=[];
     if(s)actions.push(['goals',c('经营目标','Objectives'),Target]);
     if(state.host)actions.push(['host',c('房间控制','Room controls'),Settings2]);
     if(me)actions.push(['company',c('我的公司','Company'),Building2]);
+    if(me&&(state.canDevelop||state.properties?.length))actions.push(['estate',c('土地开发','Property'),Sprout]);
     if(me||state.host)actions.push(['finance',c('银行与财务','Finances'),Landmark]);
-    if(!s&&me)actions.push(['people',c('成员与审批','Team & approvals'),Users]);
+    if(!s&&me)actions.push(['people',state.career?c('公司管理','Management'):c('成员与审批','Team & approvals'),Users]);
     actions.push(['tenders',c('标书档案','Contracts'),ListFilter]);
     if(state.newsVersion)actions.push(['news',c('市场新闻','News'),Newspaper]);
     actions.push(['rank',c('排行榜','Rankings'),Trophy],['log',c('市场动态','Activity'),Activity]);
     const sheet=actions.find(a=>a[0]===tab);
-    const paused=s?s.paused:state.phase==='paused';
-    const title=s?s.mode==='free'?c('第 '+s.year+' 年','Year '+s.year):s.era||c('回款挑战','Cash Crunch'):state.code;
+    const paused=s?s.paused:state.career?state.career.stopped:state.phase==='paused';
+    const waiting=state.career&&paused&&(state.career.manager!==me?.id||!me.permissions.includes('career_clock'));
+    const title=state.career?c('第 '+state.round+' 年','Year '+state.round):s?s.mode==='free'?c('第 '+s.year+' 年','Year '+s.year):s.era||c('回款挑战','Cash Crunch'):state.code;
     const unit=c('万',' × $10k');
     const pending=me?.approvals?.filter((a:any)=>a.status==='pending'&&a.expiresAt>state.time).length;
     const nothing=c('暂无匹配项目','No matching sites');
@@ -185,7 +207,10 @@ export default function CityDesk(props:any){
             <div className="desk-time">
                 {me?.distressSeconds>0&&<button className="danger" onClick={()=>setTab('company')}>{c('资金预警','Distress')}</button>}
                 {!s&&!connected&&<b className="negative">{c('连接中断','Offline')}</b>}
-                <span><small>{paused?c('已暂停','Paused'):c('剩余时间','Remaining')}</small>{clock(state.duration-state.time)}</span>
+                <span><small>{waiting?c('等主办方开始','Awaiting host'):paused?c('已暂停','Paused'):c('剩余时间','Remaining')}</small>{clock(state.duration-state.time)}</span>
+                {state.career&&state.career.manager===me?.id&&<ActionControl actionType="career_clock" className={paused?'primary':''}
+                    disabled={props.busy} aria-label={paused?c('开始计时','Run clock'):c('暂停','Pause')} onClick={()=>props.act('career_clock',{stopped:!paused})}>
+                    {paused?<Play size={17}/>:<Pause size={17}/>}</ActionControl>}
                 {s&&<>
                     <button className={paused?'primary':''} aria-label={paused?c('开始计时','Run clock'):c('暂停','Pause')} onClick={()=>solo.act('pause')}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>
                     <select aria-label={c('游戏速度','Speed')} value={solo.speed} onChange={e=>solo.setSpeed(Number(e.target.value))}>{[1,2,4,8].map(n=><option key={n} value={n}>{n}×</option>)}</select>
@@ -210,7 +235,7 @@ export default function CityDesk(props:any){
             </div>
         </aside>
         <div className="desk-map" id="city-map">
-            <Viewport overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} onSelect={id=>{setFolded(false);setChoice(id);}}/>
+            <Viewport overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} buyable={filter==='all'&&state.canDevelop?land:[]} onSelect={selectMap}/>
             <div className="desk-filters">{['all','open','building','land','done',...(me?['own']:[])].map(k=>
                 <button key={k} className={'pin-'+k} aria-pressed={filter===k} onClick={()=>apply(k)}>
                     {k==='all'?<Layers3 size={14}/>:k==='land'?<Sprout size={15}/>:<i/>}{c(...statuses[k])} <b>{matches(k).length}</b>
@@ -233,6 +258,7 @@ export default function CityDesk(props:any){
         {sheet&&<div className="desk-shade" onClick={close}>
             <div key={tab} className="desk-sheet" role="dialog" aria-label={sheet[1]} onClick={e=>e.stopPropagation()}>
                 <div className="desk-sheet-head"><b>{sheet[1]}</b><button onClick={close} aria-label={c('返回地图','Back to map')}><X size={19}/></button></div>
+                {tab==='estate'&&<Portfolio state={state} language={language} visit={visit} showLand={()=>{close();apply('land');}}/>}
                 {children}
             </div>
         </div>}
