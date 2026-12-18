@@ -8,6 +8,7 @@ import SpecialtySavings from './specialty-savings';
 import { SiteEquipment } from './fleet';
 import { CityNetwork } from './city-network';
 import { Globe2, Truck, Activity, Building2, Check, ChevronRight, Clock3, Gavel, HardHat, Landmark, MapPin, Newspaper, Pause, Play, Settings2, Target, Trophy, Users, X, ScanLine, ListFilter, Sprout, Layers3 } from 'lucide-react';
+import Business,{useReturn,colors} from './business';
 import { DevelopmentPanel, Portfolio } from './development';
 import { mapProjects, Viewport } from './city-map';
 import { cityPlan, completion, districtName, ringsFor, siteLabel, stageOf, workKind } from '../lib/city-sites.mjs';
@@ -42,6 +43,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
     const reason=!me?c('主持人只可查看公开信息','Host view · Public data only'):
         me.bankrupt?c('公司已停业','Company closed'):state.phase==='paused'?c('主持人已暂停比赛','Paused by host'):
         !me.permissions?.includes('bid')?c('请由项目经理报价','Project manager access required'):
+        p.creditBlocked?c('当前信用评级无法承接此公共项目','Credit rating below tender requirement'):
         p.eligible===false?c('未达到独立投标条件，请查看招标要求','Check tender requirements for eligibility'):
         me.restUntil>state.time?c('全员休息中','Crew resting'):
         used+(p.crewSlots||1)>1+me.levels.crew?c('可用施工队不足','No available crew'):'';
@@ -131,7 +133,7 @@ export default function CityDesk(props:any){
     const c=wording(language),s=state.solo, me=state.me;
     const world=mapProjects(state,city);
     const reserved=new Set(world.map(m=>m.site));
-    const land:typeof world=cityPlan(ringsFor(reserved)).filter((l:any)=>l.use==='vacant'&&!reserved.has(l.site))
+    const land:typeof world=cityPlan(Math.max(state.expansion||0,ringsFor(reserved))).filter((l:any)=>l.use==='vacant'&&!reserved.has(l.site))
         .map((l:any)=>({site:l.site,lot:l,project:{state:'land',id:'land-'+l.site,name:c('待开发地块','Undeveloped parcel')}}));
     const open=world.filter(m=>m.project.state==='open');
     const lastSite=useRef('');
@@ -190,7 +192,11 @@ export default function CityDesk(props:any){
         if(id.startsWith('land-')&&filter!=='land'){lastSite.current=choice;setFilter('land');focus(id);}
         else{setFolded(false);setChoice(id);}
     }
+    const summary=useReturn(state);
+    const [more,expand]=useState(false);
+    const [start,setStart]=useState('cash');
     const actions:[string,string,typeof Activity][]=[];
+    if(state.business)actions.push(['business',c('经营中心','Business'),Activity]);
     if(me&&isCareer(state))actions.push(['network',c('同城联机','City network'),Globe2]);
     if(s)actions.push(['goals',c('经营目标','Objectives'),Target]);
     if(state.host)actions.push(['host',c('房间控制','Room controls'),Settings2]);
@@ -212,7 +218,7 @@ export default function CityDesk(props:any){
     return <div className={'desk-root'+(folded?' desk-folded':'')}>
         <div className="desk-bar">
             <div className="desk-brand"><img className="wmm-mark" src="/apple-touch-icon.png" alt="" width={30} height={30}/><b>Where's My Money?</b></div>
-            <span className="desk-id">{title}<strong>{me?.name||c('主持人','Host')}</strong></span>
+            <span className="desk-id">{title}<strong>{me?.brand&&<i className="biz-mark" style={{background:colors[me.brand.color]}}>{me.brand.logo}</i>}{me?.name||c('主持人','Host')}</strong></span>
             {me&&<div className="desk-metrics">
                 <span>{c('可用现金','Cash')}<b>{num(me.cash)}{unit}</b></span>
                 <span>{c('净利润','Net profit')}<b>{num(me.profit)}{unit}</b></span>
@@ -238,8 +244,10 @@ export default function CityDesk(props:any){
         </div>
         <aside className="desk-rail">
             <nav aria-label={c('经营工具','Management')}>
-                {actions.map(([id,name,Icon])=><button key={id} aria-pressed={id===tab} title={name} onClick={()=>setTab(id===tab?'market':id)}><Icon size={17}/><span>{name}</span>{id==='people'&&pending>0&&<b>{pending}</b>}</button>)}
+                {actions.filter(([id])=>more||id===tab||!['log','rank','news','tenders','goals'].includes(id)).map(([id,name,Icon])=><button key={id} aria-pressed={id===tab} title={name} onClick={()=>{setStart('cash');setTab(id===tab?'market':id)}}><Icon size={17}/><span>{name}</span>{id==='people'&&pending>0&&<b>{pending}</b>}</button>)}
+                <button aria-expanded={more} onClick={()=>expand(!more)}><ListFilter size={17}/>{more?c('收起','Less'):c('更多','More')}</button>
             </nav>
+            {state.business&&(state.business.forecast.low<0||summary)&&<button className="biz-ping" onClick={()=>{setStart('cash');setTab('business')}}>{state.business.forecast.low<0?c('查看现金缺口','Cash shortfall'):c('查看离线报告','While away')}</button>}
             {isCareer(state)&&<small className="desk-calendar">{c('现实第 '+(1+Math.floor(state.time/24))+' 天 / 30 天','Day '+(1+Math.floor(state.time/24))+' / 30')} · {paused?c('已暂停','Paused'):c('离线继续','Runs offline')}</small>}
             <div className="desk-index">
                 <div className="desk-line"><b>{c('地块列表','Sites')}</b><strong>{shown.length}</strong></div>
@@ -251,7 +259,7 @@ export default function CityDesk(props:any){
             </div>
         </aside>
         <div className="desk-map" id="city-map">
-            <Viewport overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} buyable={filter==='all'&&state.canDevelop?land:[]} onSelect={selectMap}/>
+            <Viewport expansion={state.expansion} overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} buyable={filter==='all'&&state.canDevelop?land:[]} onSelect={selectMap}/>
             <div className="desk-filters">{['all','open','building','land','done',...(me?['own']:[])].map(k=>
                 <button key={k} className={'pin-'+k} aria-pressed={filter===k} onClick={()=>apply(k)}>
                     {k==='all'?<Layers3 size={14}/>:k==='land'?<Sprout size={15}/>:<i/>}{c(...statuses[k])} <b>{matches(k).length}</b>
@@ -274,6 +282,8 @@ export default function CityDesk(props:any){
         {sheet&&<div className="desk-shade" onClick={close}>
             <div key={tab} className="desk-sheet" role="dialog" aria-label={sheet[1]} onClick={e=>e.stopPropagation()}>
                 <div className="desk-sheet-head"><b>{sheet[1]}</b><button onClick={close} aria-label={c('返回地图','Back to map')}><X size={19}/></button></div>
+                {tab==='business'&&<Business {...props} {...{summary,c,start}}/>}
+                {tab==='people'&&state.career&&<button className="biz-ping" onClick={()=>{setStart('ai');setTab('business')}}>{c('接入自己的 AI','Connect your AI')}</button>}
                 {tab==='network'&&<CityNetwork {...{state,language,visit,setTab,solo,world}} act={props.act} busy={props.busy}/>}
                 {tab==='fleet'&&<Institutions state={state} language={language} busy={props.busy} act={props.act} fleetOnly/>}
                 {tab==='estate'&&<Portfolio state={state} language={language} visit={visit} showLand={()=>{close();apply('land');}}/>}

@@ -1,0 +1,57 @@
+Where's My Money? · 外部 AI / External play
+
+1. 在联机长期城市内，打开「经营中心 → 接入 AI」。默认只读。勾选岗位允许的操作，设置单笔限额、最低现金和有效期。保存城市代码与一次性显示的游戏密钥。
+   Open Business → AI access in an online career city. Choose scopes, cap, cash reserve and expiry. Save the city code and one-time game key.
+2. 在自己的电脑或服务器上安装 Node.js 20 或更高版本，下载 https://whereismymoney.games/external-player.mjs 。先建立一个仅自己可读的文件 .wmm.env，放在代码仓库以外。
+   Run Node 20+ on your own device. Create a private .wmm.env outside any repository. Never paste real credentials into chat, source control or public URLs.
+
+WMM_CITY=YOUR_8_CHARACTER_CITY
+WMM_KEY=YOUR_GAME_KEY
+
+3. 只读检查，不使用模型 / Inspect game data without a model
+   node --env-file=.wmm.env external-player.mjs
+
+4. 本地 MCP / Local MCP over stdio
+   支持本地 MCP 的应用可运行以下命令。用绝对路径替换示例。工具 read_city 读取，play_move 操作。此模式不需要 MODEL_KEY，模型由应用提供。此脚本不提供 ChatGPT 网页端的远程 MCP 地址。
+   Configure a local MCP client with the absolute paths below. The application provides the model. This is a local stdio adapter, not a hosted ChatGPT connector.
+   {"mcpServers":{"wmm":{"command":"node","args":["--env-file=/absolute/path/.wmm.env","/absolute/path/external-player.mjs","--mcp"]}}}
+
+5. 定时运行 / Scheduled client
+   在文件中追加你选择的 Chat Completions 兼容服务。数据包括现金、项目、物业、设备和近期操作，将发送到该模型服务商，数据保留和费用取决于服务商。不要把模型密钥给游戏方。
+   Add your own Chat Completions provider. Your provider receives the game state and strategy, including finances, projects and recent actions. Its data retention and usage charges apply. The game never needs your model key.
+
+MODEL_URL=https://api.openai.com/v1/chat/completions
+MODEL_NAME=YOUR_MODEL_ID
+MODEL_KEY=YOUR_PROVIDER_KEY
+STRATEGY=仅投标符合资质且预计毛利超过 20% 的项目，保留 60 万现金。没有机会就等待。
+MAX_CALLS=1
+INTERVAL_SECONDS=3600
+
+   模型预览，会消耗你的模型额度，不操作游戏 / Paid model preview, no game changes
+   node --env-file=.wmm.env external-player.mjs --model
+
+   允许写入 / Permit game moves
+   node --env-file=.wmm.env external-player.mjs --model --live
+
+   默认运行一次。将 MAX_CALLS 设为 24 可每小时检查一次，最多检查 24 次。相同游戏小时跳过请求。每次进程启动重新计数，成本上限请另在模型服务商设置。请保持脚本所在设备在线，游戏网页可以关闭。停止脚本或在游戏中撤销密钥即可停止新的操作。已生效的合同仍会结算。暂停的城市不自动推进。
+   The default is a single check. MAX_CALLS=24 with the default interval checks hourly up to 24 times per process, skipping unchanged ticks. Set spending limits with your provider. Keep this computer running. Stop the process or revoke its game key to block new moves. Existing contracts continue.
+
+API v1 · HTTPS POST https://whereismymoney.games/api/game
+Content-Type application/json
+Authorization Bearer YOUR_GAME_KEY
+
+Read
+{"type":"external_state","code":"A17C0001"}
+
+Write one move using round, time and teamRevision from the latest read
+{"type":"external_move","code":"A17C0001","operation":"bid","project":"p5","amount":35,"teamRevision":0,"round":1,"time":0,"requestId":"unique-uuid-here"}
+
+Use a new random UUID for each intent. Retries reuse the exact body and UUID. HTTP 202 means catching up, retry unchanged. Re-read on stale state. At least two seconds between accepted moves. The result is applied or pending_approval. Only the current role and the initially granted operations are allowed. Cash values are in USD 10,000. The cap is per action, not a total budget. The reserve does not prevent later construction costs or losses.
+Operations and arguments
+  bid(project,amount) / withdraw(project)
+  upgrade(kind) / welfare / rest / mode(mode) / compliance(project,kind)
+  equipment_buy(asset,revision) dealer only / equipment_dispatch(asset,revision,project) null recalls
+  land_buy(site) / estate_build(site,revision,plan) / estate_post(site,revision,plan,amount)
+  estate_lease(site,revision) / estate_vacate(site,revision) / estate_unlist(site,revision)
+  estate_sell(site,revision,amount) / bank_borrow(amount) / bank_repay(loan)
+The API does not permit approvals, membership management, city settings, access management, messaging or direct transfers to another company.

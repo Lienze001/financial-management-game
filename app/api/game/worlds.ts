@@ -1,3 +1,4 @@
+import { updateDestinations } from './markets';
 import { calendarElapsed, HOUR } from '../../../lib/calendar.mjs';
 import { PUBLIC_CITIES } from '../../../lib/city-lobby.mjs';
 import { createPublicCity, tickCareer } from '../../../lib/career.mjs';
@@ -24,6 +25,7 @@ export async function maintainWorlds(db:D1Database,now:number){
             if(!row)continue;
             const r=JSON.parse(row.data);
             if(r.career?.world!==code||calendarElapsed(r.career,now)<HOUR)continue;
+            await updateDestinations(db,r);
             tickCareer(r,now,24);
             await db.prepare('UPDATE rooms SET data=?,version=version+1 WHERE code=? AND version=?')
                 .bind(JSON.stringify(r),code,row.version).run();

@@ -14,6 +14,11 @@ import { capabilityScore } from '../lib/cashflow.mjs';
 import { bonus, recommended } from '../lib/fleet.mjs';
 
 function quiet(r) {
+    // Speed and maintenance examples assume a new standard plant and two
+    // specific used machines, regardless of the randomized dealer draw.
+    for(const [id,kind,condition,replacement] of [['eq2','excavator',.65,48],['eq4','crane',.65,64],['eq5','plant',1,40]]){
+        Object.assign(r.institutions.equipment.find(e=>e.id===id),{kind,condition,replacement,price:condition*replacement,model:'standard'});
+    }
     r.auto = false;
     r.modules.news = false;
     r.teams[1].bot = false;

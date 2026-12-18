@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import {newRoom,addTeam,action,tick,view} from '../lib/game.mjs';
 import {openFinancialBooks,financialReport} from '../lib/financial-reporting.mjs';
 import {bankQuote,suretyQuote,bindBonds,closeInstitutionsProject,assignEquipment,equipmentSpeed,tickInstitutions,exitInstitutions,settleInstitutions} from '../lib/institutions.mjs';
-const make=()=>{const r=newRoom('ABCD1234','host',18);addTeam(r,'a','a','Alpha');addTeam(r,'b','b','Beta');for(const t of r.teams){t.guideStep=10;openFinancialBooks(r,t)}r.phase='running';r.last=100000;r.auto=false;r.modules.news=false;return r;};
+const make=()=>{const r=newRoom('ABCD1234','host',18);addTeam(r,'a','a','Alpha');addTeam(r,'b','b','Beta');for(const t of r.teams){t.guideStep=10;openFinancialBooks(r,t)}// Use known quotes for the exact ledger and secured-loan assertions.
+Object.assign(r.institutions.equipment[0],{kind:'excavator',condition:1,price:48,replacement:48,model:'standard'});
+Object.assign(r.institutions.equipment[2],{kind:'crane',condition:1,price:64,replacement:64,model:'standard'});
+r.phase='running';r.last=100000;r.auto=false;r.modules.news=false;return r;};
 const balanced=r=>{for(const t of r.teams){const f=financialReport(r,t);assert.equal(f.balance.balanceDifference,0,JSON.stringify({company:t.id,time:r.time,b:f.balance}));assert.ok(Number.isFinite(f.income.pretaxProfit));}};
 const act=(r,id,a)=>action(r,id,{round:1,...a});
 const buy=(r,t,e,finance=0)=>act(r,t,{type:'equipment_buy',asset:e.id,assetRevision:e.revision,finance});

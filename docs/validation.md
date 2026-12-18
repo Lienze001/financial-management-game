@@ -1,5 +1,12 @@
 # Release validation
 
+## Shared cities, equipment and external play · 2026-12-18
+
+- Node.js 24.24.0 passed all 100 tests in `tests/*.mjs`, the TypeScript check, the [standalone build](../deploy/tencent/README.md) and the external client syntax check.
+- Six HTTP suites ran on loopback against a fresh SQLite database. They covered the lobby, two public cities, shared careers, city discovery, four concurrent roles, seat handover, access revocation and cross-city investment. SQLite integrity checks passed.
+- The external play suite verified read-only access, permission and amount limits, concurrent retries, the action ledger, MCP over stdio, preview and live decisions against a local mock model, and key revocation.
+- The public site's health check returned OK. The hosted CSS, client script and [AI setup guide](../public/external-play.txt) matched the standalone files byte for byte. The self-hosted frontend uses its own same-origin game API. Live player data was excluded from the tests and the release.
+
 ## Tencent Cloud build · 2026-12-17
 
 - A frozen-lockfile install, the TypeScript check and all 87 test files passed with Node.js 24.22.3.

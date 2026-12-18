@@ -4,7 +4,7 @@ let completions=0,bonds=0;
 for(const count of [2,6,12]){
  const r=newRoom('ROUND','host',18);for(let i=0;i<count;i++)action(r,'host',{type:'add_bot',skill:8+i%3},0);r.modules.manualCompliance=false;
  action(r,'host',{type:'start'},0);let invested=false;
- for(let now=0;now<1500000&&r.phase!=='finished';now+=1000){tick(r,now);if(r.phase==='running'&&!invested){invested=true;for(const [i,t] of r.teams.entries()){if(i%2===0){const e=r.institutions.equipment.find(e=>e.owner==='dealer');action(r,t.key,{type:'equipment_buy',asset:e.id,assetRevision:e.revision,finance:15},now)}else action(r,t.key,{type:'bank_borrow',amount:20},now);}}
+ for(let now=0;now<1500000&&r.phase!=='finished';now+=1000){tick(r,now);if(r.phase==='running'&&!invested){invested=true;for(const [i,t] of r.teams.entries()){if(i%2===0){const e=r.institutions.equipment.find(e=>e.owner==='dealer'&&e.price>=24);action(r,t.key,{type:'equipment_buy',asset:e.id,assetRevision:e.revision,finance:15},now)}else action(r,t.key,{type:'bank_borrow',amount:20},now);}}
   for(const t of r.teams){const f=financialReport(r,t);if(f.available)assert.equal(f.balance.balanceDifference,0,JSON.stringify({count,time:r.time,t:t.name,b:f.balance}));}
   assert(r.institutions.bank.cash>=0);assert(r.institutions.surety.cash>=0);
  }

@@ -28,7 +28,10 @@ node tests/integration/public-worlds.mjs
 node tests/integration/career.mjs
 node tests/integration/city-lobby.mjs
 node tests/integration/handover.mjs
+node tests/integration/external-play.mjs
 ```
+
+外部客户端测试使用本机模拟模型，不需要真实密钥。自行部署时，请将 [客户端](../../public/external-player.mjs) 的游戏默认地址、允许的主机和模型地址检查同步改为自己的可信域名，并调整[接入指南](../../public/external-play.txt)中的下载链接。
 
 这个进程只提供 API。要查看完整界面，可使用[开发服务器](../../README.md#run-locally)，或按下文用 Nginx 同时提供前端和 API。开发服务器的本地 D1 数据与上述 SQLite 库相互独立。
 
@@ -41,8 +44,8 @@ node tests/integration/handover.mjs
    sudo -u wmm env GAME_DB=/var/lib/wmm/game.sqlite /usr/local/bin/node /opt/wmm/current/init.mjs
    ```
 
-3. 把 `nginx.conf` 和 `wmm.service` 中的示例公网 IP 替换为自己的地址。`GAME_ORIGIN` 应与浏览器使用的 HTTPS 来源完全一致，末尾不带斜线。仅在需要支持自有旧前端时，在服务器的 `/etc/wmm.local` 设置 `GAME_LEGACY_ORIGIN`，限定为单一可信 HTTPS 来源。新部署默认只允许同源浏览器请求。
-4. HTTPS 配置引用名为 `wmm-ip` 的证书。先启用端口 80 上的 ACME 验证目录 `/var/www/wmm-acme`，为自己控制的地址取得证书，再启用完整的 HTTPS 配置。按实际证书路径和 Certbot 安装位置调整 `nginx.conf` 和 `wmm-cert.service`。证书、密钥和环境文件都保留在服务器上。
+3. 把 `nginx.conf` 和 `wmm.service` 中的示例域名 `whereismymoney.games` 替换为自己的域名。`GAME_ORIGIN` 应与浏览器使用的 HTTPS 来源完全一致，末尾不带斜线。仅在需要支持自有旧前端时，在服务器的 `/etc/wmm.local` 设置 `GAME_LEGACY_ORIGIN`，限定为单一可信 HTTPS 来源。新部署默认只允许同源浏览器请求。
+4. HTTPS 配置引用名为 `wmm-domain` 的证书。先启用端口 80 上的 ACME 验证目录 `/var/www/wmm-acme`，为自己控制的地址取得证书，再启用完整的 HTTPS 配置。按实际证书路径和 Certbot 安装位置调整 `nginx.conf` 和 `wmm-cert.service`。证书、密钥和环境文件都保留在服务器上。
 5. 将调整过的服务文件和定时器安装到 `/etc/systemd/system/`，把站点配置放到 Nginx 已启用的配置目录。Node 只监听 `127.0.0.1:3218`。外部玩家通过 HTTPS 访问，无需开放数据库或 Node 端口。
 
 ```sh
@@ -64,4 +67,4 @@ sudo systemctl list-timers wmm-backup.timer wmm-cert.timer
 
 ## Standalone deployment
 
-Run `pnpm build:tencent` with Node.js 24. Serve only `dist/tencent/www` through Nginx. The bundled Node API uses a separate SQLite file outside the web root. Run `init.mjs` once for a fresh database. Set your own IP, HTTPS origin and certificate paths in the supplied templates before enabling the units. Keep port 3218 on loopback. The timers check certificate renewal every six hours and keep 14 daily local backups. Production data and migration credentials are excluded from this repository.
+Run `pnpm build:tencent` with Node.js 24. Serve only `dist/tencent/www` through Nginx. The bundled Node API uses a separate SQLite file outside the web root. Run `init.mjs` once for a fresh database. Set your own hostname, HTTPS origin and certificate paths in the supplied templates before enabling the units. Keep port 3218 on loopback. The timers check certificate renewal every six hours and keep 14 daily local backups. Production data and migration credentials are excluded from this repository.

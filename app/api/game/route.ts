@@ -1,3 +1,5 @@
+import { markets, updateDestinations } from './markets';
+import { configure, connections, externalMove, externalView, context } from '../../../lib/external-play.mjs';
 import { maintainWorlds, seedCity } from './worlds';
 import { calendarElapsed, HOUR } from '../../../lib/calendar.mjs';
 import { CITY_COMPANIES, cityListing, cityDirectoryQuery, publicCity } from '../../../lib/city-lobby.mjs';
@@ -88,12 +90,18 @@ export async function POST(req: Request) {
             if (!r.career && Date.now() - row.created > 7 * 86400000)
                 return json({ error: '房间已超过 7 天有效期' }, 410);
             if(r.gameMode && r.gameMode !== 'full')return json({error:'This room is not available in the public game / 该房间不属于公开版本'},410);
-            if (!join && r.host !== key && !teamForKey(r, key))
+            const external=['external_state','external_move'].includes(b.type);
+            const linking=['link_list','link_create','link_remove'].includes(b.type);
+            if(external)context(r,key,Date.now());
+            if (!join && !external && r.host !== key && !teamForKey(r, key))
                 return json({ error: '凭证无效，请使用原浏览器或重新加入', seatRevoked:!!r.career }, 403);
             if(r.contextVersion==null && r.classroomVersion){r.contextVersion=r.classroomVersion;for(const p of r.projects)if(p.classroomVersion)p.contextVersion=p.classroomVersion;}
             const now=Date.now();
+            if(b.type==='business_directory'&&r.career&&teamForKey(r,key))return json(await markets(env.DB));
+            if(r.career&&(b.type==='biz_branch'||b.type==='approval_decide'||calendarElapsed(r.career,now)>=HOUR))
+                await updateDestinations(env.DB,r);
             // Reads within the same hour do not need a database write.
-            if(b.type==='state' && r.career && r.career.calendarAt!=null &&
+            if(b.type==='state' && r.institutions?.supplyVersion===2 && r.career && r.career.calendarAt!=null &&
                 calendarElapsed(r.career,now)<HOUR && !r.teams.find((t:any)=>t.id===r.career.manager)?.bankrupt)
                 return json(snapshot(r,key));
             // Replay long absences in bounded transactions. Never apply a
@@ -102,6 +110,21 @@ export async function POST(req: Request) {
             if(r.career && calendarElapsed(r.career,now)>=HOUR){
                 const saved=await env.DB.prepare('UPDATE rooms SET data=?,version=version+1 WHERE code=? AND version=?').bind(JSON.stringify(r),code,row.version).run();
                 if(saved.meta.changes) return json({catchingUp:true},202);
+                continue;
+            }
+            if(external||linking){
+                if(linking&&b.type==='link_list')return json({connections:connections(r,key,now)});
+                let response;
+                if(external){
+                    response=b.type==='external_state'?externalView(r,key,now):externalMove(r,key,b,now);
+                    if(b.type==='external_state'&&calendarElapsed(JSON.parse(row.data).career,now)<HOUR)return json(response);
+                }else{
+                    const issued=b.type==='link_create'?'wmm_'+crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''):undefined;
+                    configure(r,key,b,issued?await digest(issued):'',now);
+                    response={issued,connections:connections(r,key,now)};
+                }
+                const saved=await env.DB.prepare('UPDATE rooms SET data=?,version=version+1 WHERE code=? AND version=?').bind(JSON.stringify(r),code,row.version).run();
+                if(saved.meta.changes)return json(response);
                 continue;
             }
             if(r.phase==='lobby' && key===r.host) r.lobbySeenAt=Date.now();

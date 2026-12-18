@@ -14,10 +14,10 @@ for(let n=1;n<=4;n++){const [r,t]=room(n);assert.equal(t.cash,160);assert.equal(
  assert.throws(()=>action(r,'key3',{type:'approval_decide',id:pending.id,approve:true}),/另一位/);
  assert.throws(()=>action(r,'key1',{type:'approval_decide',id:pending.id,approve:true}),/另一位/);
  const snapshot=JSON.stringify(view(r,'key1'));for(const k of ['key0','key1','key2','key3','host-secret'])assert(!snapshot.includes('"'+k+'"'));
- action(r,'key2',{type:'approval_decide',id:pending.id,approve:true});assert.equal(e.owner,t.id);assert.equal(pending.status,'approved');assert.equal(t.cash,cash-e.basis);assert.equal(financialReport(r,t).balance.balanceDifference,0);
+ action(r,'key2',{type:'approval_decide',id:pending.id,approve:true});assert.equal(e.owner,t.id);assert.equal(pending.status,'approved');assert.equal(t.cash,Math.round((cash-e.basis)*100)/100);assert.equal(financialReport(r,t).balance.balanceDifference,0);
  assert(t.teamActivity.some(x=>x.type==='equipment_buy'&&x.member==='Person3'&&x.approved));assert.equal(t.teamActivity[0].member,'Person2');
  assert.throws(()=>action(r,'key0',{type:'approval_decide',id:pending.id,approve:true}),/已处理/);
- const small=r.institutions.equipment.find(e=>e.owner==='dealer'&&e.price<50);action(r,'key3',{type:'equipment_buy',asset:small.id,assetRevision:small.revision,finance:10});const req=t.approvals.at(-1);assert.equal(small.owner,'dealer');
+ const small=r.institutions.equipment.find(e=>e.owner==='dealer'&&e.price<50&&e.price>=16);action(r,'key3',{type:'equipment_buy',asset:small.id,assetRevision:small.revision,finance:10});const req=t.approvals.at(-1);assert.equal(small.owner,'dealer');
  small.revision++;assert.throws(()=>action(r,'key0',{type:'approval_decide',id:req.id,approve:true}));assert.equal(small.owner,'dealer');assert.equal(req.status,'pending');
  r.time=req.expiresAt;assert.throws(()=>action(r,'key0',{type:'approval_decide',id:req.id,approve:true}),/过期/);
  action(r,'key3',{type:'approval_cancel',id:req.id});assert.equal(req.status,'cancelled');

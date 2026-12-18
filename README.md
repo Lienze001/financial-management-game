@@ -16,6 +16,7 @@ You won the bid. You built it. When do you get paid?
 [开始游戏 · Play](https://whereismymoney.games/) ·
 [城市大厅 · City lobby](https://whereismymoney.games/?cities=1) ·
 [玩法 · How to play](#how-to-play) ·
+[接入 AI · AI access](#external-play) ·
 [本地运行 · Run locally](#run-locally) ·
 [参与贡献 · Contribute](#contribute) ·
 [Star 趋势](#star-history)
@@ -62,13 +63,26 @@ Cloud Bay is your workspace once trading starts. Select a yellow parcel or pin, 
 
 Vacant land is available for development. New builds progress through excavation, foundations, framing and cladding to handover. Retrofits keep the existing building. Completed projects stay on the map between years in Construction Dynasty.
 
+## 💼 经营中心 · Business
+
+拿到大单后，账上的钱够撑到回款吗？打开 **经营中心 → 现金**，查看未来 30 天的现金预测，再对照年报和信用评级。联机长期城市里，你可以抵押已竣工的物业，向其他公司借款，或拍卖一块地。也可以和同行聊天、查看各公司的净资产排名，在另一座城市开设分公司。
+
+Can you keep construction going until the client pays? Open **Business → Cash** for a 30-day forecast, then check your annual reports and credit rating. In a shared career, mortgage a completed building, negotiate a loan with another firm or put land up for auction. Chat with other players, compare equity and invest in a branch in another city.
+
+<details>
+<summary>查看经营中心 · See the dashboard</summary>
+
+![经营中心 · Business dashboard](docs/screenshots/dec18-desk.png)
+
+</details>
+
 ## 🏙️ 动态房地产市场 · Dynamic property market
 
-在地图上点一块空地，切换公寓、商铺、办公楼和仓库，比较估值、毛利和预计净租金。展开「查看需求依据」，可以看到区位、模拟人口、周边三街区的配套、经济周期和同类供应。全城公司共享行情。同区同类楼盘在建按半栋计，竣工后按一栋计，卖出仍占供应。
+在地图上点一块空地，切换公寓、商铺、办公楼和仓库，比较竣工时的预计售价、毛利、投资回报率、年化内部收益率和保本出租率。附近即将竣工的同类项目也会影响测算。展开「当前行情与测算依据」和「查看需求依据」，可以看到区位、模拟人口、周边三街区的配套、经济周期和同类供应。全城公司共享行情。同区同类楼盘在建按半栋计，竣工后按一栋计，卖出仍占供应。
 
-Select a vacant site to compare apartments, shops, offices and warehouses. Open **Demand breakdown** to see how location, simulated population, nearby amenities, the economic cycle and competing supply affect value. All firms share the market. Construction counts as half a building. Completed buildings still count after a sale.
+Select a vacant site to compare apartments, shops, offices and warehouses. Compare projected resale returns, annualized IRR and break-even occupancy after accounting for nearby projects due to finish. Open **Market & assumptions** and **Demand breakdown** to see how location, simulated population, nearby amenities, the economic cycle and competing supply affect value. All firms share the market. Construction counts as half a building. Completed buildings still count after a sale.
 
-[![四种开发方案与区位需求明细 · Development options and local demand](docs/screenshots/property-market.png)](https://whereismymoney.games/?cities=1)
+[![四种开发方案与区位需求明细 · Development options and local demand](docs/screenshots/dec18-land.png)](https://whereismymoney.games/?cities=1)
 
 | 市场行情 · Demand | 估值系数 · Price factor | 目标出租率 · Target occupancy |
 | --- | ---: | ---: |
@@ -107,11 +121,22 @@ In long-term play, a market tender with no qualifying bid reopens on the same si
 
 五个专业可以并行培训，等级不封顶，每级 40 小时，费用为 4 万美元 × 目标等级。按公司等级超出项目要求的级数 n 计算，n 最小为 0，计价最多取 20。专业节省比例为 `2.4n / (100 + n)`，超 5、10、20 级分别省约 11.43%、21.82%、40%。跨专业项目取所需专业的平均值。与成本控制和供应链合计，施工成本最低为原价的 60%。中标或自建开工时锁定施工成本，专业等级不会直接提高市场估值或租金。专业成长评分在 6 级达到满分。
 
-运营经理可以从设备市场或地图派机、转派和调回。每个工地最多一台，开工时自动选取效率最高的空闲设备。全新匹配设备提速 24%，其他机型提速 8%，效率随成色下降。施工期间产生维护费，闲置仍计折旧。竣工自动调回。
+长期经营中，经销商每 60 小时补货，短局每 60 秒补货。每批随机配到 10–16 台，超过三家公司后每多一家加一台，最多额外加六台。每批都有挖掘机、起重机和加工设备。全城玩家看到同一批货，刷新页面不会换货。
+
+运营经理可以在地图上派机、转派和调回。长期经营中，每个工地最多一台，开工时自动选择效率最高的空闲设备。全新轻型、标准型、重型设备匹配工种时分别提速 19.2%、24%、30%。成色下降会削弱提速效果，施工产生维护费，闲置仍计折旧。
 
 All five specialties can train in parallel with no level cap. Each level takes 40 hours and costs $40,000 × the target level. For levels above requirements, clamp n to 0–20. The savings rate is `2.4n / (100 + n)`. Average the rates across required specialties. Construction costs stay at or above 60% of original cost including cost control and procurement, and lock at award or self-build start. Training does not directly raise the market value or rent. Specialty growth points peak at level 6.
 
-Operations managers can dispatch, move and recall equipment. Each site gets at most one machine, initially the best available idle unit. A new matching machine gives 24% extra speed, other types 8%. Wear reduces the benefit. Working machines incur maintenance, idle machines still depreciate. Machines return on completion.
+Dealers restock every 60 career hours or 60 seconds in short rounds. Each draw targets 10–16 machines plus one per company beyond the first three, up to six extra. Every batch covers excavators, cranes and processing plants. Everyone in the city sees the same stock, even after a page refresh.
+
+Career sites take one machine each. The best available unit goes out automatically. Operations managers can reassign or recall it. A new compact, standard or heavy machine adds 19.2%, 24% or 30% speed on a matching job. Wear reduces the benefit. Machines cost money to run and depreciate even when idle.
+
+<details>
+<summary>查看新机与二手设备 · Browse new and used equipment</summary>
+
+![设备市场 · Equipment market](docs/screenshots/dec18-fleet.png)
+
+</details>
 
 ### 随时换人 · Changing players
 
@@ -124,6 +149,25 @@ In shared careers, open **Management → Change players**. A general manager can
 Open **Construction Dynasty → [Career & city lobby](https://whereismymoney.games/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
 
 Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a sealed tender (45 hours in careers, 45 seconds in short rounds). The lowest qualified contractor gets paid at handover. The developer keeps the property and can list it for sale or seek tenants. In careers, property, work in progress and leases continue across years.
+
+<a id="external-play"></a>
+## 🤖 接入自己的 AI · Bring your own AI
+
+在联机长期城市打开 **经营中心 → 接入 AI**，先用默认只读权限试跑。按岗位授权操作，可设置单笔限额、最低现金和有效期，随时撤销。游戏密钥只显示一次，请妥善保存。关掉游戏网页后，定时脚本仍可运行，运行脚本的电脑或服务器需要保持在线。
+
+In an online career, open **Business → AI access** and start read-only. Choose permitted actions, a spending cap, a cash reserve and an expiry. You can revoke the key at any time. Run the client on your own machine using local MCP over stdio or scheduled model calls. Keep that machine online while the browser is closed.
+
+定时模式会把经营数据和策略发给你选择的模型服务商，按你的账户计费。请勿把模型密钥发给游戏方或提交到 GitHub。<br>
+Scheduled calls send company data and strategy to your model provider. Its fees and retention policy apply. Keep your provider key out of the game and your repository.
+
+[接入指南 · Setup](public/external-play.txt) · [客户端源码 · Source](public/external-player.mjs) · [官网下载 · Download](https://whereismymoney.games/external-player.mjs)
+
+<details>
+<summary>手机端授权界面 · Mobile permissions</summary>
+
+<img src="docs/screenshots/dec18-phone.png" width="320" alt="接入 AI · AI access" />
+
+</details>
 
 ## 🎮 游戏预览 · Preview
 
@@ -178,13 +222,16 @@ node --test tests/*.mjs
 node node_modules/typescript/bin/tsc --noEmit --incremental false
 # With the local development server running:
 node tests/integration/local-api.mjs
+node tests/integration/lobby.mjs
+node tests/integration/public-worlds.mjs
 node tests/integration/career.mjs
 node tests/integration/city-lobby.mjs
 node tests/integration/handover.mjs
+node tests/integration/external-play.mjs
 pnpm build
 ```
 
-The HTTP test is loopback-only and creates a dedicated local test room. Legacy-rule fixtures test saved-game compatibility; separate institution tests exercise new public rooms at every simulated second.
+Run the HTTP suites against a fresh local test database. They create test rooms and simulated companies. The external player suite uses a local mock model. Legacy-rule fixtures test saved-game compatibility; separate institution tests exercise new public rooms at every simulated second.
 
 ## Hosting
 

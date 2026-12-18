@@ -193,7 +193,7 @@ export default function Page() {
         if (state?.solo) return solo.act(type,extra);
         if (inflight.current)
             return;
-        if (state?.me && !['guide_step', 'lobby_ready', 'approval_decide', 'approval_cancel'].includes(type) && !state.me.permissions?.includes(type)) {
+        if (state?.me && !['biz_chat','guide_step', 'lobby_ready', 'approval_decide', 'approval_cancel'].includes(type) && !state.me.permissions?.includes(type)) {
             setError('当前职位无此操作权限 / Your role cannot perform this action');
             return false;
         }
@@ -323,7 +323,7 @@ export default function Page() {
             {tab === 'log' && <section className="panel"><h2>{tr("市场动态")}</h2><div className="log">{state.logs.map((l: any, i: number) => <div key={i}><time>{localize(isCareer(state)?l.time+'h':clock(l.time), language)}</time><span>{translate(l.text, language, state.teams.map((t: any) => t.name))}</span></div>)}</div></section>}
     </>;
     if(desk)return <CompanyAccessContext.Provider value={me}>
-        <CityDesk key={state.code+':'+state.round} {...{state,language,city,solo,act,busy,tab,setTab,bids,setBids,controls,connected}} alert={<>{alertPanel}{saveFailed&&<div role="alert" className="error">{language==='zh'?'浏览器未能保存身份，关闭后无法恢复。':'Seat could not be saved. Closing will lose access.'}</div>}</>}>
+        <CityDesk key={state.code+':'+state.round} {...{state,language,city,solo,act,api,busy,tab,setTab,bids,setBids,controls,connected}} alert={<>{alertPanel}{saveFailed&&<div role="alert" className="error">{language==='zh'?'浏览器未能保存身份，关闭后无法恢复。':'Seat could not be saved. Closing will lose access.'}</div>}</>}>
             {panels}
             {tab==='host'&&hostPanel}
             {tab==='people'&&state.career&&<CareerManagement setTab={setTab} state={state} language={language} act={act} busy={busy}/>}

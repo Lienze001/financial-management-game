@@ -78,7 +78,8 @@ test('career isolation, work, equipment, loan maturity, invoices and year rollov
     const job=r.projects[0];
     assert.equal(job.catalogId,FULL_CATALOG.find(p=>p.catalogId==='sector-10-0-v0').catalogId);
     playSolo(r,'bank_borrow',{amount:24});
-    playSolo(r,'equipment_buy',{asset:'eq2',assetRevision:0});
+    const dealer=r.institutions.equipment.filter(e=>e.owner==='dealer').sort((a,b)=>a.price-b.price)[0];
+    playSolo(r,'equipment_buy',{asset:dealer.id,assetRevision:dealer.revision});
     bid(r,job);
     r.solo.paused=false;
     stepSolo(r,job.closes+10);

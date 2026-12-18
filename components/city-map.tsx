@@ -140,7 +140,7 @@ function Overview({view,items,rings,active,jump,select,lang,buyable}:any){
     </svg>;
 }
 
-export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=false,buyable=[]}:{buyable?:Mark[];overview?:boolean;items:Mark[];world:Mark[];active?:Mark;focus:Focus;onSelect:(id:string)=>void;lang:string;wide:boolean}){
+export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=false,buyable=[],expansion=0}:{expansion?:number;buyable?:Mark[];overview?:boolean;items:Mark[];world:Mark[];active?:Mark;focus:Focus;onSelect:(id:string)=>void;lang:string;wide:boolean}){
     const l=langIndex(lang),t=(key:string)=>dictionary[key][l];
     const box=useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null);
     const renderer=useRef<ReturnType<typeof createCity>|null>(null);
@@ -190,10 +190,10 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
     },[focus.serial]);
     useEffect(()=>{
         if(!w||!h||!renderer.current)return;
-        try{renderer.current.draw(view,world);}catch{setFailed(true);}
-    },[camera,size,world]);
+        try{renderer.current.draw(view,world,expansion);}catch{setFailed(true);}
+    },[camera,size,world,expansion]);
 
-    const rings=ringsFor(world.map(m=>m.site)),bound=92+rings*16;
+    const rings=Math.max(expansion,ringsFor(world.map(m=>m.site))),bound=92+rings*16;
     function move(next:Camera) {
         setMode('manual');
         setCamera({...next,zoom:clamp(next.zoom,.22,4.8),x:clamp(next.x,-bound,bound),z:clamp(next.z,-65,65),tilt:clamp(next.tilt,.44,1.36)});
@@ -364,7 +364,7 @@ export default function CityMap({state,language,city}:{state:any;language:string
                 </button>)}
             </div>
             <div className="city-body">
-                <Viewport world={items} items={shown} active={active} lang={language} focus={request} wide={wide} onSelect={setChoice}/>
+                <Viewport expansion={state.expansion} world={items} items={shown} active={active} lang={language} focus={request} wide={wide} onSelect={setChoice}/>
                 <div className="city-info">
                     {p ? <>
                         <label className="city-chooser"><select aria-label={t('heading')} value={p.id} onChange={e=>{
