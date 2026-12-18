@@ -60,7 +60,7 @@ test('Different roles share property, need a second approver and retain assigned
     act('FM','estate_lease',{site,revision:d.revision});
     advance(570);
     assert.equal(r.phase,'finished');
-    const collected=d.collected,remaining=d.nextRent-r.time;
+    const collected=d.collected||0,remaining=d.nextRent-r.time,owed=d.occupied?d.rent:0;
     balanced(r,a);
     assert.throws(()=>act('FM','career_year'),/权限/);
     act('A','career_year');
@@ -69,9 +69,9 @@ test('Different roles share property, need a second approver and retain assigned
     assert.deepEqual(view(r,'PM').me.memberRoles,['operations']);
     assert.equal(view(r,'FM').me.members.length,4);
     advance(remaining-1);
-    assert.equal(d.collected,collected);
+    assert.equal(d.collected||0,collected);
     advance(1);
-    assert.equal(d.collected,Math.round((collected+d.rent)*100)/100);
+    assert.equal(d.collected||0,Math.round((collected+owed)*100)/100);
     balanced(r,a);
 });
 test('Only unreserved vacant land may be purchased. Rent, sale and cost basis settle once',()=>{
@@ -93,20 +93,30 @@ test('Only unreserved vacant land may be purchased. Rent, sale and cost basis se
     assert.equal(d.status,'ready');
     assert.equal(view(r,'A').me.crewUsed,0);
     property('estate_lease');
+    const owed=d.occupied?d.rent:0;
     advance(59);
     assert.ok(!d.collected);
     advance(1);
-    assert.equal(d.collected,d.rent);
+    assert.equal(d.collected||0,owed);
     assert.throws(()=>property('estate_sell'),/状态/);
     property('estate_vacate');
     const book=d.book, cash=a.cash;
-    property('estate_sell');
-    assert.equal(a.cash,Math.round((cash+d.sale)*100)/100);
+    const ask=Math.round(view(r,'A').properties[0].sale*70)/100;
+    act('A','estate_sell',{site,revision:d.revision,amount:ask});
+    assert.equal(a.cash,cash);
+    assert.equal(d.status,'listed');
+    assert.equal(d.book,book);
+    advance(11);
+    assert.equal(d.status,'listed');
+    for(let i=0;i<180&&d.status==='listed';i++)advance(1);
+    assert.equal(d.status,'sold');
+    assert.equal(d.soldFor,ask);
+    assert.equal(a.review.cash.filter(e=>e.type==='estate_sale').length,1);
     assert.equal(a.propertyCost,book);
     assert.equal(propertyAssets(r,a).estate,0);
     assert.throws(()=>property('estate_sell'),/产权/);
     advance(120);
-    assert.equal(d.collected,d.rent);
+    assert.equal(d.collected||0,owed);
     balanced(r,a);
 });
 test('Player tender refunds the cap on failure, awards a sealed contract and pays at delivery',()=>{

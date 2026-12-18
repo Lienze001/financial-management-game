@@ -7,7 +7,7 @@ import './development.css';
 const preview = {
     title: "Where's My Money?",
     description: 'Run a construction firm solo or with friends. Win bids, manage debt and keep the cash flowing.',
-    images: [{ url: 'https://43.161.244.135/wmm-icon.png', width: 512, height: 512, alt: 'A green banknote folded into an M with a question mark' }],
+    images: [{ url: 'https://whereismymoney.games/wmm-icon.png', width: 512, height: 512, alt: 'A green banknote folded into an M with a question mark' }],
 };
 export const metadata: Metadata = {
     title: preview.title,

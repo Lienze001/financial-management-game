@@ -133,7 +133,7 @@ export default function Page() {
         setLostSeat(true);solo.go('free');
     }
     async function api(payload: any, s = session): Promise<any> {
-        const r = await fetch('/api/game', { method: 'POST', ...(payload.type==='state'?{signal:AbortSignal.timeout(12000)}:{}), headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.token } : {}) }, body: JSON.stringify({ round: state?.round ?? 1, teamRevision: state?.me?.actionRevision ?? 0, ...payload, code: payload.code || s?.code, requestId: crypto.randomUUID() }) });
+        const r = await fetch('/api/game', { method: 'POST', ...(payload.type==='state'?{signal:AbortSignal.timeout(12000)}:{}), headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.token } : {}) }, body: JSON.stringify({ marketVersion: 1, round: state?.round ?? 1, teamRevision: state?.me?.actionRevision ?? 0, ...payload, code: payload.code || s?.code, requestId: crypto.randomUUID() }) });
         let data: any;
         try {
             data = await r.json();
@@ -209,7 +209,7 @@ export default function Page() {
         catch (e: any) {
             if(e.seatRevoked&&session){loseSeat(session);return false;}
             setError(e.message);
-            if (e.message.includes('队友已更新')) {
+            if (e.message.includes('队友已更新') || e.message.includes('地块状态已改变')) {
                 try {
                     setState(await api({ type: 'state' }));
                 }

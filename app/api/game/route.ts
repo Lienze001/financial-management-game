@@ -19,6 +19,18 @@ export async function POST(req: Request) {
         if (text.length > 4096)
             return json({ error: '请求过长' }, 413);
         const b = JSON.parse(text);
+        // Older tabs index a fixed set of labels and crash on 'listed'.
+        // Project the completed building only for those clients. Never change
+        // the persisted status or accept an old one-click sale as a listing.
+        const snapshot=(room:any,key:string)=>{
+            const data=view(room,key);
+            if(b.marketVersion!==1)for(const d of data.properties){
+                if(d.status==='listed')d.status='ready';
+            }
+            return data;
+        };
+        if(b.type==='estate_sell'&&b.marketVersion!==1&&b.amount==null)
+            return json({error:'请刷新官网后填写挂牌价 / Refresh whereismymoney.games to list at an asking price'},409);
         let token = req.headers.get('authorization')?.replace(/^Bearer /, '') || '';
         if (b.type === 'career_lobby') {
             await maintainWorlds(env.DB,Date.now());
@@ -47,7 +59,7 @@ export async function POST(req: Request) {
                 r.lobbySeenAt = Date.now();
                 const result = await env.DB.prepare('INSERT OR IGNORE INTO rooms (code,data,version,created) VALUES (?,?,0,?)').bind(code, JSON.stringify(r), Date.now()).run();
                 if (result.meta.changes)
-                    return json({ token: secret, ...view(r, host) });
+                    return json({ token: secret, ...snapshot(r, host) });
             }
             throw Error('请重试创建房间');
         }
@@ -83,7 +95,7 @@ export async function POST(req: Request) {
             // Reads within the same hour do not need a database write.
             if(b.type==='state' && r.career && r.career.calendarAt!=null &&
                 calendarElapsed(r.career,now)<HOUR && !r.teams.find((t:any)=>t.id===r.career.manager)?.bankrupt)
-                return json(view(r,key));
+                return json(snapshot(r,key));
             // Replay long absences in bounded transactions. Never apply a
             // command or expose a partially caught-up market to a player.
             tickCareer(r,now,48);
@@ -110,7 +122,7 @@ export async function POST(req: Request) {
             }
             const result = await env.DB.prepare('UPDATE rooms SET data=?,version=version+1 WHERE code=? AND version=?').bind(JSON.stringify(r), code, row.version).run();
             if (result.meta.changes)
-                return json({ ...view(r, key), ...(join ? { token: secret } : {}) });
+                return json({ ...snapshot(r, key), ...(join ? { token: secret } : {}) });
         }
         return json({ error: '操作较多，请稍后重试' }, 409);
     }

@@ -49,7 +49,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
     const shared={state,language,busy,act,p};
     const next=<button className="desk-next" onClick={goOpen}>{c('查看在招项目','Browse open tenders')}<ChevronRight size={16}/></button>;
     if(p.state==='land'||p.property&&(p.developer===me?.id||p.archived))
-        return <DevelopmentPanel key={site+'-'+(p.property?.lastTender?p.property.revision:'')} {...{mark,state,language,act,busy,setTab,goOpen}}/>;
+        return <DevelopmentPanel key={site+'-'+(p.property?.status==='parcel'||!p.property?'plan':p.property.status)+'-'+(p.property?.lastTender?p.property.revision:'')} {...{mark,state,language,act,busy,setTab,goOpen}}/>;
     const kind=workKind(p);
     const stage=kind==='new'?[null,c('基坑开挖','Excavation'),c('基础施工','Foundations'),c('主体结构','Structure'),c('外立面施工','Cladding')][stageOf(p)]:c(...kinds[kind]);
     return <div className="site-inspect">

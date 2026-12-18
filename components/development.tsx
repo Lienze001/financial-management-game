@@ -6,26 +6,56 @@ import {useState} from 'react';
 import {Building2, KeyRound, HardHat, Gavel, Check, MapPin, Sprout, ArrowRight} from 'lucide-react';
 import {ActionControl} from './company-access';
 import {PLANS,developmentQuote,landPrice} from '../lib/development.mjs';
+import {marketIndex, marketQuote, TIERS, buyerChance, VISIT} from '../lib/property-market.mjs';
 import {siteLabel,completion} from '../lib/city-sites.mjs';
 import {translate} from '../lib/i18n.mjs';
 
 const labels:Record<string,[string,string]>={
-    parcel:['待开发','Owned land'],tender:['招标中','Tender open'],contracting:['委托施工','Contracted'],
+    listed:['挂牌中','Listed'],parcel:['待开发','Owned land'],tender:['招标中','Tender open'],contracting:['委托施工','Contracted'],
     building:['自建施工','Self-build'],ready:['可租售','Ready'],leased:['出租中','Leased'],sold:['已出售','Sold'],halted:['已停工','Halted']
 };
 const title=(plan:string,language:string)=>(PLANS as any)[plan]?.title[language==='zh'?0:1];
 const words=(lang:string,state:any)=>(z:string,e:string)=>translate(intervalCopy(state,lang==='zh'?z:e),lang);
 const value=(n:number)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const tierTitle=(i:number,c:(zh:string,en:string)=>string)=>c(TIERS[i].title[0],TIERS[i].title[1]);
+const signed=(n:number)=>(n>0?'+':'')+n;
+function Demand({q,c}:any){
+    const tier=TIERS[q.tier];
+    const phase=q.cycle>=10?c('繁荣','Boom'):q.cycle<=-10?c('衰退','Recession'):c('平稳','Stable');
+    return <div className="estate-demand" data-tier={q.tier}>
+        <div className="desk-line"><b>{c(tier.title[0],tier.title[1])}</b><strong>{c('目标出租率','Target occupancy')} {q.occupancy}%</strong></div>
+        <div className="market-bars" aria-hidden="true">{TIERS.map((_,i)=><i key={i} className={i>=q.tier?'active':''}/>)}</div>
+        <div className="desk-line"><span>{c('估值系数','Price factor')} {Math.round(tier.factor*100)}%</span><span>{phase} · {c('需求指数','Demand')} {q.score}</span></div>
+        <details><summary>{c('查看需求依据','Demand breakdown')}</summary>
+            <div>{c('区位基础','Location')} {q.preferred?122:94} · {c('经济周期','Cycle')} {signed(q.cycle)}</div>
+            <div>{c('片区人口','Population')} {value(q.population)} ({signed(q.populationImpact)})</div>
+            <div>{c('三街区内配套','Within 3 blocks')} ({signed(q.amenities)})</div>
+            <div>{c('学校','Schools')} {q.near.school} · {c('医疗','Health')} {q.near.medical} · {c('交通','Transit')} {q.near.transit}</div>
+            <div>{c('同类建筑','Same use')} ({signed(-q.supply)})</div>
+            <div>{c('已建','Built')} {q.built} · {c('在建','Building')} {q.building}</div>
+            <p>{c('初始建筑计入区域基准。在建按半栋计，已出售仍算供应。','Original stock sets the baseline. Construction counts half. Sold buildings still count.')}</p>
+        </details>
+    </div>;
+}
 export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:any){
     const c=words(language,state),me=state.me,{site,lot,project:p}=mark,d=p.property;
     const [plan,setPlan]=useState<string>(d?.lastTender?.plan||'homes'),[budget,setBudget]=useState(String(d?.lastTender?.suggested??d?.lastTender?.cap??'')),[confirm,setConfirm]=useState(false);
+    const [price,setPrice]=useState('');
     const mine=d&&d.company===me?.id,unit=c(' 万',' × $10k'),cash=(n:number)=>value(n)+unit;
     const company=(id:string)=>state.teams.find((t:any)=>t.id===id)?.name;
     const editable=!!me&&!me.bankrupt&&state.phase==='running'&&!busy;
     const prior=me?.approvals?.find((a:any)=>a.action.site===site&&a.status==='pending'&&a.expiresAt>state.time);
     const pending=(n:number)=>me?.members?.length>1&&n>=me.approvalThreshold;
     const blocked=(type:string)=>!editable||!me.permissions?.includes(type)||!!prior;
-    const quote=me?developmentQuote(lot,plan,me,state):null;
+    const index=marketIndex(state);
+    const quote:any=me?developmentQuote(lot,plan,me,state,index):null;
+    const market=d?.market;
+    const ask=price===''?d?.sale:Number(price);
+    const minAsk=Math.round(d?.sale*70)/100,maxAsk=Math.round(d?.sale*130)/100;
+    const invalid=!Number.isFinite(ask)||ask<minAsk||ask>maxAsk||Math.round(ask*100)/100!==ask;
+    const period=c('每 60 秒','Per 60s');
+    const visit=timeLeft(state,VISIT,language);
+    const statusLabel=(property:any)=>property.status==='leased'&&property.occupied===false?c('空置招租','Seeking tenant'):c(...labels[property.status]);
     const cap=budget===''?(quote?.budget??0):Number(budget);
     const spec=(PLANS as any)[plan];
     const canBuild=me&&me.crewUsed<1+me.levels.crew&&(me.restUntil||0)<=state.time;
@@ -34,7 +64,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
     const submit=(n:number,text:string)=>pending(n)?c('申请审批','Request approval')+' · '+text:text;
     const canStart=state.canDevelop&&(!d||mine&&d.status==='parcel');
     const funds=me?.cash-(!d?landPrice(lot):0);
-    const status=d?c(...labels[d.status]):c('可购空地','Vacant site');
+    const status=d?statusLabel(d):c('可购空地','Vacant site');
     const stopped=state.solo?.paused||state.career?.stopped;
     const stopHint=state.career&&(state.career.manager!==me?.id||!me.permissions.includes('career_clock'))?
         c('已暂停，等待主办公司总经理开始计时。','Waiting for the host general manager to start the clock.'):
@@ -65,12 +95,15 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
             </>}
             <h3>{c('开发方案','Development plan')}</h3>
             <div className="plan-options">{Object.keys(PLANS).map(k=><button key={k} aria-pressed={k===plan}
-                onClick={()=>{setPlan(k);setBudget('');}}>{title(k,language)}</button>)}</div>
+                onClick={()=>{setPlan(k);setBudget('');}}>{title(k,language)}<small>{tierTitle(marketQuote(lot,k,index).tier,c)}</small></button>)}</div>
             <div className="estate-forecast">
-                <strong>{quote.preferred?c('区位需求旺盛','Strong local demand'):c('区位需求一般','Regular local demand')}</strong>
-                {stat(c('竣工售价','Market sale'),cash(quote.sale))}
-                {stat(c('每 60 秒租金','Rent per 60s'),cash(quote.rent))}
-                {stat(c('自建出售毛利','Self-build margin'),cash(quote.sale-quote.cost-quote.land))}
+                <Demand q={quote} c={c}/>
+                {stat(c('当前市场估值','Market value'),cash(quote.sale))}
+                {stat(c('自建预估毛利','Est. margin'),cash(quote.sale-quote.cost-quote.land))}
+                {stat(c('满租租金','Occupied rent')+' · '+period,cash(quote.rent))}
+                {stat(c('维护费','Upkeep')+' · '+period,cash(quote.maintenance))}
+                {stat(c('预计每期净租金','Est. net per period'),cash(quote.rent*quote.occupancy/100-quote.maintenance))}
+                <p>{c('按当前行情估算，竣工时可能变化。','Estimates can change during construction.')}</p>
             </div>
             {stat(c('自建成本','Build cost'),cash(quote.cost))}
             {stat(quote.savings?c('基础工期','Base time'):c('预计工期','Build time'),quote.seconds+timeUnit(state))}
@@ -101,30 +134,54 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
             <div className="progress"><i style={{width:completion(p)+'%'}}/></div>
             {stat(c('剩余工作量','Work remaining'),Math.ceil(p.remaining)+timeUnit(state))}
             {mine&&d.status==='building'&&<SiteEquipment {...{state,language,act,busy,setTab}} job={p}/>}
-            <p>{p.blocked?c('承包商资金不足，施工暂停','Contractor short of funds'):c('竣工后业主可决定出售或出租。','The owner can sell or lease at handover.')}</p>
+            <p>{p.blocked?c('承包商资金不足，施工暂停','Contractor short of funds'):c('竣工后业主可挂牌出售或招租。','The owner can list or seek tenants at handover.')}</p>
         </>}
-        {mine&&state.canDevelop&&['ready','leased'].includes(d.status)&&<>
-            <div className="estate-forecast">
-                {stat(c('市场收购价','Sale price'),cash(d.sale))}
-                {stat(c('出售毛利','Sale margin'),cash(d.sale-d.book))}
-                {stat(c('每 60 秒租金','Rent per 60s'),cash(d.rent))}
-                {stat(c('已收租金','Rent collected'),cash(d.collected))}
-            </div>
-            {d.status==='leased'?<>
-                {stat(c('下次收租','Next rent'),timeLeft(state,d.nextRent-state.time,language))}
-                <ActionControl className="estate-action" actionType="estate_vacate" disabled={blocked('estate_vacate')} onClick={()=>doIt('estate_vacate')}>{c('停止出租','End lease')}</ActionControl>
-                <p>{c('停止出租后可出售。未满一期的租金不结算。','End the lease to sell. Partial periods are unpaid.')}</p>
-            </>:<>
-                <ActionControl className="estate-action primary" actionType="estate_lease" disabled={blocked('estate_lease')} onClick={()=>doIt('estate_lease')}><Building2 size={16}/>{c('开始出租','Lease property')}</ActionControl>
-                <ActionControl className="estate-action" actionType="estate_sell" disabled={blocked('estate_sell')} onClick={()=>confirm?doIt('estate_sell'):setConfirm(true)}>
-                    {confirm?submit(d.sale,c('确认出售','Confirm sale')):c('出售物业','Sell property')} · {cash(d.sale)}
-                </ActionControl>
-                {confirm&&<button onClick={()=>setConfirm(false)}>{c('取消','Cancel')}</button>}
-                <p>{c('财务经理管理租售。市场立即收购，出售后不再收租。','Finance manages leases and sales. A sale transfers ownership to the market immediately.')}</p>
+        {mine&&state.canDevelop&&market&&d.status!=='parcel'&&<div className="estate-forecast">
+            <Demand q={market} c={c}/>
+            {stat(c('当前市场估值','Market value'),cash(market.sale))}
+            {stat(c('市场租金','Market rent')+' · '+period,cash(market.rent))}
+            {stat(c('维护费','Upkeep')+' · '+period,cash(market.maintenance))}
+            {['ready','listed','leased'].includes(d.status)&&<>
+                {stat(c('累计收租','Rent earned'),cash(d.collected))}
+                {stat(c('累计维护费','Upkeep paid'),cash(d.maintenancePaid))}
+                {d.nextMaintenance!=null&&stat(c('下次维护','Upkeep due'),timeLeft(state,d.nextMaintenance-state.time,language))}
             </>}
+        </div>}
+        {mine&&state.canDevelop&&market&&d.status==='leased'&&<>
+            {stat(c('本期应收','Current period rent'),cash(d.occupied?d.rent:0))}
+            {stat(d.occupied?c('收租与续约','Rent and renewal'):c('下次招租','Next tenant search'),timeLeft(state,d.nextRent-state.time,language))}
+            {stat(c('退租次数','Departures'),d.departures||0)}
+            {stat(c('累计空置期数','Vacant periods'),d.vacantMonths||0)}
+            <ActionControl className="estate-action" actionType="estate_vacate" disabled={blocked('estate_vacate')} onClick={()=>doIt('estate_vacate')}>{c('停止出租','End rental')}</ActionControl>
+            <p>{c('退租后自动招租。空置仍付维护费，提前停租不收本期租金。','Vacancies are marketed automatically. Upkeep continues. Ending early forfeits this period’s rent.')}</p>
         </>}
+        {mine&&state.canDevelop&&market&&d.status==='listed'&&<>
+            {stat(c('挂牌价','Asking price'),cash(d.ask))}
+            {stat(c('已看房批次','Buyer visits'),d.visits)}
+            {stat(c('下次看房','Next viewing'),timeLeft(state,d.nextVisit-state.time,language))}
+            {stat(c('本轮成交概率','Sale chance per visit'),d.buyerChance+'%')}
+            <ActionControl className="estate-action" actionType="estate_unlist" disabled={blocked('estate_unlist')} onClick={()=>doIt('estate_unlist')}>{c('撤牌并重新定价','Withdraw listing')}</ActionControl>
+            <p>{d.buyerChance===0?c('报价高于市场估值的 125%，暂时没有买家。','No buyers above 125% of market value.'):c('成交按挂牌价收款，挂牌期间仍需付维护费。','Paid at the asking price only on sale. Upkeep continues until sold.')}</p>
+        </>}
+        {mine&&state.canDevelop&&market&&d.status==='ready'&&<>
+            <ActionControl className="estate-action primary" actionType="estate_lease" disabled={blocked('estate_lease')} onClick={()=>doIt('estate_lease')}><Building2 size={16}/>{c('开始招租','Find a tenant')}</ActionControl>
+            <p>{c('空置也收维护费。每 60 秒结租并重新评估入住情况。','Upkeep applies even when vacant. Rent and occupancy reset every 60 seconds.')}</p>
+            <label>{c('挂牌价（万美元）','Ask (USD 10k)')} · {value(minAsk)}–{value(maxAsk)}
+                <input type="number" min={minAsk} max={maxAsk} step=".01" value={price} placeholder={String(d.sale)} onChange={e=>{setPrice(e.target.value);setConfirm(false);}}/>
+            </label>
+            {!invalid&&<>
+                {stat(c('预估出售毛利','Est. gross margin'),cash(ask-d.book))}
+                {stat(c('每次看房成交概率','Sale chance per visit'),buyerChance(market,ask)+'%')}
+            </>}
+            <ActionControl className="estate-action" actionType="estate_sell" disabled={blocked('estate_sell')||invalid} onClick={()=>{if(confirm){doIt('estate_sell',{amount:ask});setConfirm(false);setPrice('');}else{setPrice(String(ask));setConfirm(true);}}}>
+                {confirm?submit(ask,c('确认挂牌','Confirm listing')):c('挂牌出售','List for sale')} · {cash(ask)}
+            </ActionControl>
+            {confirm&&<button onClick={()=>setConfirm(false)}>{c('取消','Cancel')}</button>}
+            <p>{c('看房间隔','Viewings every')} {visit} · {c('高于估值 125% 暂无买家。成交后才收款。','No buyers above 125% of value. Cash arrives only on sale.')}</p>
+        </>}
+        {mine&&d?.status==='sold'&&stat(c('成交价','Sold for'),cash(d.soldFor))}
         {d?.status==='sold'&&<p>{c('已转让给市场买家，建筑保留在原址。','Sold to the market. The building remains on site.')}</p>}
-        {d&&stopped&&['tender','leased','building','contracting'].includes(d.status)&&<p className="estate-hint">{stopHint}</p>}
+        {d&&stopped&&['tender','listed','leased','building','contracting'].includes(d.status)&&<p className="estate-hint">{stopHint}</p>}
         <button className="desk-next" onClick={goOpen}>{c('查看在招项目','Browse tenders')}<ArrowRight size={15}/></button>
     </div>;
 }
@@ -139,12 +196,14 @@ export function Portfolio({state,language,visit,showLand}:any){
             <span>{c('物业成本','Book value')}<strong>{sum('book')}</strong></span>
             <span>{c('托管款','Escrow')}<strong>{sum('escrow')}</strong></span>
             <span>{c('累计收租','Rent earned')}<strong>{sum('collected')}</strong></span>
+            <span>{c('累计维护费','Upkeep paid')}<strong>{sum('maintenancePaid')}</strong></span>
+            <span>{c('挂牌 / 空置招租','Listed / vacant')}<strong>{held.filter((d:any)=>d.status==='listed').length} / {held.filter((d:any)=>d.status==='leased'&&d.occupied===false).length}</strong></span>
         </div>
         <button className="primary estate-action" onClick={showLand}><Sprout size={17}/>{c('在地图上选地','Find vacant land')}</button>
-        <p>{c('金额单位为万美元。买地后可以自建或发标。物业竣工后可直接出售，也可以按经营时间每 60 秒收一次租金。','Amounts in USD 10k. Buy land, build or tender, then sell on delivery or collect rent every 60 seconds.')}</p>
+        <p>{c('金额单位为万美元。每 12 秒有一批买家看房，每 60 秒结租。已竣工的物业每期按基础建造成本的 0.5% 收取维护费，出售时按持有时间结清。','Amounts in USD 10k. Viewings every 12 seconds, rent every 60 seconds. Upkeep is 0.5% of base construction cost per period after completion, prorated at sale.')}</p>
         {owned.map((d:any)=><button key={d.site} className="estate-entry" onClick={()=>visit(d.site)}>
             <span><b>{title(d.plan,language)||c('待开发地块','Land')}</b><small>{siteLabel(d.site,language)}</small></span>
-            <span>{c(...labels[d.status])}</span><ArrowRight size={17}/>
+            <span>{d.status==='leased'&&d.occupied===false?c('空置招租','Seeking tenant'):c(...labels[d.status])}{d.market&&<small>{tierTitle(d.market.tier,c)}</small>}</span><ArrowRight size={17}/>
         </button>)}
     </section>;
 }

@@ -1,6 +1,6 @@
 # Where's My Money? · 腾讯云部署
 
-[游戏首页](https://43.161.244.135/) · [城市大厅](https://43.161.244.135/?cities=1) · [南湾市](https://43.161.244.135/?career=A17C0001) · [北港市](https://43.161.244.135/?career=E28B0002)
+[游戏首页](https://whereismymoney.games/) · [城市大厅](https://whereismymoney.games/?cities=1) · [南湾市](https://whereismymoney.games/?career=A17C0001) · [北港市](https://whereismymoney.games/?career=E28B0002)
 
 线上游戏运行在腾讯云香港。Nginx 提供 HTTPS 和静态资源，Node.js 在本机处理联机请求，SQLite 保存房间和城市。单机进度和联机席位凭证由浏览器按网址分别保存。自行部署会创建独立的游戏世界。
 

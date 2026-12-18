@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://43.161.244.135/"><img src="public/wmm-icon.png" width="128" height="128" alt="Where's My Money?" /></a>
+<a href="https://whereismymoney.games/"><img src="public/wmm-icon.png" width="128" height="128" alt="Where's My Money?" /></a>
 
 # Where's My Money?
 
@@ -8,13 +8,13 @@
 You won the bid. You built it. When do you get paid?
 
 <p>
-  <a href="https://43.161.244.135/"><img src="https://img.shields.io/badge/Play-立即开始-2d6a4f?style=for-the-badge" alt="Play online" /></a>
+  <a href="https://whereismymoney.games/"><img src="https://img.shields.io/badge/Play-立即开始-2d6a4f?style=for-the-badge" alt="Play online" /></a>
   <a href="https://github.com/enzel-create/financial-management-game/stargazers"><img src="https://img.shields.io/github/stars/enzel-create/financial-management-game?style=for-the-badge&amp;logo=github&amp;color=e9c46a" alt="GitHub stars" /></a>
   <a href="https://github.com/enzel-create/financial-management-game/forks"><img src="https://img.shields.io/github/forks/enzel-create/financial-management-game?style=for-the-badge&amp;logo=github&amp;color=95d5b2" alt="GitHub forks" /></a>
 </p>
 
-[开始游戏 · Play](https://43.161.244.135/) ·
-[城市大厅 · City lobby](https://43.161.244.135/?cities=1) ·
+[开始游戏 · Play](https://whereismymoney.games/) ·
+[城市大厅 · City lobby](https://whereismymoney.games/?cities=1) ·
 [玩法 · How to play](#how-to-play) ·
 [本地运行 · Run locally](#run-locally) ·
 [参与贡献 · Contribute](#contribute) ·
@@ -62,9 +62,30 @@ Cloud Bay is your workspace once trading starts. Select a yellow parcel or pin, 
 
 Vacant land is available for development. New builds progress through excavation, foundations, framing and cladding to handover. Retrofits keep the existing building. Completed projects stay on the map between years in Construction Dynasty.
 
+## 🏙️ 动态房地产市场 · Dynamic property market
+
+在地图上点一块空地，切换公寓、商铺、办公楼和仓库，比较估值、毛利和预计净租金。展开「查看需求依据」，可以看到区位、模拟人口、周边三街区的配套、经济周期和同类供应。全城公司共享行情。同区同类楼盘在建按半栋计，竣工后按一栋计，卖出仍占供应。
+
+Select a vacant site to compare apartments, shops, offices and warehouses. Open **Demand breakdown** to see how location, simulated population, nearby amenities, the economic cycle and competing supply affect value. All firms share the market. Construction counts as half a building. Completed buildings still count after a sale.
+
+[![四种开发方案与区位需求明细 · Development options and local demand](docs/screenshots/property-market.png)](https://whereismymoney.games/?cities=1)
+
+| 市场行情 · Demand | 估值系数 · Price factor | 目标出租率 · Target occupancy |
+| --- | ---: | ---: |
+| 供不应求 · Shortage | 130% | 98% |
+| 需求旺盛 · Strong | 115% | 90% |
+| 供需平衡 · Balanced | 100% | 75% |
+| 供过于求 · Oversupply | 80% | 50% |
+| 市场饱和 · Saturated | 60% | 25% |
+
+- **挂牌出售** 可按当前估值的 70% 到 130% 挂牌。每 12 小时评估一次成交机会，报价超过当时估值的 125% 就没有买家。成交后才收款，未成交可撤牌重定价。
+- **出租与维护** 每 60 小时结租，租户可能退租，空置后自动招租。竣工后每期按基础造价的 0.5% 付维护费，空置和挂牌期间照付，成交时按持有时间结清。短局把上述小时换成秒。
+- **Selling** List at 70–130% of current value. Buyers visit every 12 hours. An ask above 125% of the valuation at viewing attracts no buyers. Withdraw and reprice any time before a sale. You receive cash only at closing.
+- **Renting and upkeep** Rent settles every 60 hours. Tenants can leave and vacant units seek new tenants automatically. Upkeep costs 0.5% of base construction cost per period after completion, including vacant and listed periods. The last period is prorated at sale. Short rounds use seconds in place of hours.
+
 ## 🏗️ 合伙经营与地产开发 · Shared careers and development
 
-打开 **建筑王朝 → [长期经营 · 城市大厅](https://43.161.244.135/?cities=1)**。选择「在这里开公司」入驻已开局的地图，或创建新城市。每城最多 12 家玩家公司，每家 1–4 人。各自拥有资金、岗位、土地和设备，共用城市时钟、工程市场和地图。
+打开 **建筑王朝 → [长期经营 · 城市大厅](https://whereismymoney.games/?cities=1)**。选择「在这里开公司」入驻已开局的地图，或创建新城市。每城最多 12 家玩家公司，每家 1–4 人。各自拥有资金、岗位、土地和设备，共用城市时钟、工程市场和地图。
 
 新建城市默认凭城市码或同城链接入驻。勾选公开选项后，城市会在大厅展示并开始计时。已有联机城市继续保留原进度，主办公司总经理可以在「同城联机」里随时更改大厅可见性。隐藏仅停止展示，原城市码仍然有效。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理可开始或暂停时钟。现实 30 天为一个经营年，每小时推进一次。离线时间在下次访问时补算，年末自动结转。联机进度独立保存在服务器，请用原浏览器返回。
 
@@ -72,11 +93,11 @@ Vacant land is available for development. New builds progress through excavation
 
 - **成员邀请链接** 用于同一家公司，最多 4 人共享公司账户。总经理可以更新邀请。更换总经理后旧邀请失效。
 - **同城联机 → 复制同城链接** 让朋友在同一张地图上开独立公司。点击同城公司名下的地块编号，可直接定位其地块和招标。
-- **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，长期经营在 45 小时后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可出售给模拟市场或每 60 小时收一次租金，停租后仍可出售。
+- **土地开发** 在地图选空地，比较公寓、商铺、办公楼和仓库的造价、售价与租金。总经理购地，运营经理自建，或由项目经理向其他公司发标。招标托管预算，长期经营在 45 小时后按最低合格报价授标，退还差额，流标全退。工程交付后，财务经理可挂牌出售，也可开始招租。停租后仍可挂牌。
 
-**常驻城市**　[南湾市](https://43.161.244.135/?career=A17C0001) 的南湾置业开发花园公寓，[北港市](https://43.161.244.135/?career=E28B0002) 的北港建工开发物流仓库。每座城市各有一家电脑公司和 12 个玩家公司名额，开局就能投标。电脑公司用自己的资金购地、发包和投标，连续三轮流标后可自行施工。两张地图独立存档、持续计时。无人访问时，服务器在下次打开大厅或进入城市时按经过的小时补算。机器人只使用游戏规则，无需模型调用。
+**常驻城市**　[南湾市](https://whereismymoney.games/?career=A17C0001) 的南湾置业开发花园公寓，[北港市](https://whereismymoney.games/?career=E28B0002) 的北港建工开发物流仓库。每座城市各有一家电脑公司和 12 个玩家公司名额，开局就能投标。电脑公司用自己的资金购地、发包和投标，连续三轮流标后可自行施工。两张地图独立存档、持续计时。无人访问时，服务器在下次打开大厅或进入城市时按经过的小时补算。机器人只使用游戏规则，无需模型调用。
 
-**Persistent cities**　[South Bay](https://43.161.244.135/?career=A17C0001) and [Northport](https://43.161.244.135/?career=E28B0002) each have one rule-based computer company plus room for 12 player companies. These independent worlds run on real time and catch up on visits. Bid on an apartment or warehouse contract, or compete with the local builder for market projects.
+**Persistent cities**　[South Bay](https://whereismymoney.games/?career=A17C0001) and [Northport](https://whereismymoney.games/?career=E28B0002) each have one rule-based computer company plus room for 12 player companies. These independent worlds run on real time and catch up on visits. Bid on an apartment or warehouse contract, or compete with the local builder for market projects.
 
 市场项目无人投标或没有合格报价时，城市时钟走过 24 小时后会在原地块重新招标，最多重招两次。每次按上轮预算提高约 5%，按整万美元四舍五入，至少增加 1 万美元。每轮都要重新报价。重招不消耗新项目名额，跨年保留倒计时和当轮报价。玩家发包的项目流标后退回全部托管款，系统会建议更高的预算，业主可在原有上限内自行调整并确认重招。
 
@@ -84,11 +105,11 @@ In long-term play, a market tender with no qualifying bid reopens on the same si
 
 ### 长期经营的专业和设备 · Career specialties and equipment
 
-五个专业可以并行培训，等级不封顶，每级 40 小时，费用为 4 万美元 × 目标等级。按公司等级超出项目要求的级数 n 计算，n 最小为 0，计价最多取 20。专业节省比例为 `2.4n / (100 + n)`，超 5、10、20 级分别省约 11.43%、21.82%、40%。跨专业项目取所需专业的平均值。与成本控制和供应链合计，施工成本最低为原价的 60%。中标或自建开工时锁定成本，地价、租金、售价不变。专业成长评分在 6 级达到满分。
+五个专业可以并行培训，等级不封顶，每级 40 小时，费用为 4 万美元 × 目标等级。按公司等级超出项目要求的级数 n 计算，n 最小为 0，计价最多取 20。专业节省比例为 `2.4n / (100 + n)`，超 5、10、20 级分别省约 11.43%、21.82%、40%。跨专业项目取所需专业的平均值。与成本控制和供应链合计，施工成本最低为原价的 60%。中标或自建开工时锁定施工成本，专业等级不会直接提高市场估值或租金。专业成长评分在 6 级达到满分。
 
 运营经理可以从设备市场或地图派机、转派和调回。每个工地最多一台，开工时自动选取效率最高的空闲设备。全新匹配设备提速 24%，其他机型提速 8%，效率随成色下降。施工期间产生维护费，闲置仍计折旧。竣工自动调回。
 
-All five specialties can train in parallel with no level cap. Each level takes 40 hours and costs $40,000 × the target level. For levels above requirements, clamp n to 0–20. The savings rate is `2.4n / (100 + n)`. Average the rates across required specialties. Construction costs stay at or above 60% of original cost including cost control and procurement, and lock at award or self-build start. Land, rent and sale prices stay unchanged. Specialty growth points peak at level 6.
+All five specialties can train in parallel with no level cap. Each level takes 40 hours and costs $40,000 × the target level. For levels above requirements, clamp n to 0–20. The savings rate is `2.4n / (100 + n)`. Average the rates across required specialties. Construction costs stay at or above 60% of original cost including cost control and procurement, and lock at award or self-build start. Training does not directly raise the market value or rent. Specialty growth points peak at level 6.
 
 Operations managers can dispatch, move and recall equipment. Each site gets at most one machine, initially the best available idle unit. A new matching machine gives 24% extra speed, other types 8%. Wear reduces the benefit. Working machines incur maintenance, idle machines still depreciate. Machines return on completion.
 
@@ -100,13 +121,13 @@ Operations managers can dispatch, move and recall equipment. Each site gets at m
 
 In shared careers, open **Management → Change players**. A general manager can hand over any seat, including their own, even at capacity or at year-end. Privately share the one-use link. It expires after 30 minutes and can be cancelled. The current player keeps access until someone accepts. **Remove** immediately revokes another member's access and redistributes duties. Use a new team invitation to refill the vacancy.
 
-Open **Construction Dynasty → [Career & city lobby](https://43.161.244.135/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
+Open **Construction Dynasty → [Career & city lobby](https://whereismymoney.games/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
 
-Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a sealed tender (45 hours in careers, 45 seconds in short rounds). The lowest qualified contractor gets paid at handover. The developer keeps the property and can sell to the market or collect rent every 60 hours in careers or every 60 seconds in short rounds. In careers, property, work in progress and leases continue across years.
+Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a sealed tender (45 hours in careers, 45 seconds in short rounds). The lowest qualified contractor gets paid at handover. The developer keeps the property and can list it for sale or seek tenants. In careers, property, work in progress and leases continue across years.
 
 ## 🎮 游戏预览 · Preview
 
-[![银行、担保与设备市场 / Bank, surety and equipment market](docs/screenshots/finance-market.jpg)](https://43.161.244.135/)
+[![银行、担保与设备市场 / Bank, surety and equipment market](docs/screenshots/finance-market.jpg)](https://whereismymoney.games/)
 
 <details>
 <summary><strong>查看四人协作界面 · See company teamwork</strong></summary>
@@ -167,7 +188,7 @@ The HTTP test is loopback-only and creates a dedicated local test room. Legacy-r
 
 ## Hosting
 
-**腾讯云香港 · Tencent Cloud Hong Kong**　[打开游戏](https://43.161.244.135/) · [多人城市大厅](https://43.161.244.135/?cities=1)
+**腾讯云香港 · Tencent Cloud Hong Kong**　[打开游戏](https://whereismymoney.games/) · [多人城市大厅](https://whereismymoney.games/?cities=1)
 
 运行 `pnpm build:tencent` 打包前端、联机服务和数据库结构。完整部署、HTTPS 续期和备份说明见 [腾讯云部署指南](deploy/tencent/README.md)。公开仓库只提供代码和配置模板，玩家数据保留在服务器。
 
@@ -197,7 +218,7 @@ One company starts with **USD 1.6 million (160 game units) and 8 free ability po
 
 General manager: company design, points, upgrades, strategy and role assignments. Project manager: bids, joint bids and market information. Finance manager: budgets, reserves, borrowing and repayment. Operations manager: equipment, construction routines and workforce. All members can read company data. Solo players hold every role; two split general/project and finance/operations; three combine general/operations; four hold one role each. Existing oversized rooms retain their seats, but only the first four have operating roles; new joins are capped at four.
 
-In multiplayer companies, land purchases, construction, tender budgets, property sales, bids (company contract share), loans and equipment purchases at the threshold (default 50 game units), plus any financed equipment purchase, require **another** general or finance manager to approve. Requests reserve no cash and submit no bids. They expire after 120 hours in careers or 120 seconds in short rounds. Live conditions are rechecked on approval. Role/threshold changes clear pending requests. Single-player companies act directly. General managers can set the threshold from 10 to 1,000,000. Approved automatic strategic tasks execute as company plans. The shared log retains the last 150 successful actions/requests including earlier years in a shared career.
+In multiplayer companies, land purchases, construction, tender budgets, property listings, bids (company contract share), loans and equipment purchases at the threshold (default 50 game units), plus any financed equipment purchase, require **another** general or finance manager to approve. Requests reserve no cash and submit no bids. They expire after 120 hours in careers or 120 seconds in short rounds. Live conditions are rechecked on approval. Role/threshold changes clear pending requests. Single-player companies act directly. General managers can set the threshold from 10 to 1,000,000. Approved automatic strategic tasks execute as company plans. The shared log retains the last 150 successful actions/requests including earlier years in a shared career.
 
 ## Public room lobby
 
