@@ -47,7 +47,7 @@ export function ExternalPlay({state,api,c}:any){
             <button className="primary" disabled={saving} onClick={()=>send('link_create')}>{scopes.length?c('授权并创建密钥','Grant access & create key'):c('创建只读密钥','Create read-only key')}</button>
         </div>}
         {message&&<p role="status">{message}</p>}
-        <div className="biz-line"><a download href="/external-player.mjs">{c('下载运行脚本','Download client')}</a><a href="/external-play.txt" target="_blank" rel="noreferrer">{c('接入说明与 API','Setup & API')}</a></div>
+        <div className="biz-line"><a download href="/external-player.mjs">{c('下载运行脚本','Download client')}</a><a href="/external-play.txt?v=utf8" target="_blank" rel="noreferrer">{c('接入说明与 API','Setup & API')}</a></div>
         <p>{c('城市代码','City code')} <code>{state.code}</code> · POST <code>/api/game</code></p>
         {links.map(x=><div className="biz-line" key={x.id}><div><b>{x.member} · {x.id.slice(0,6)}</b><p>{x.scopes.map((s:string)=>choices.find(([id])=>id===s)?.[1]).join(' / ')||c('只读','Read only')} · {new Date(x.expires).toLocaleDateString()}</p></div>
             <button disabled={saving} onClick={()=>send('link_remove',x.id)}>{c('撤销','Revoke')}</button></div>)}

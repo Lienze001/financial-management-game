@@ -1,4 +1,4 @@
-Where's My Money? · 外部 AI / External play
+﻿Where's My Money? · 外部 AI / External play
 
 1. 在联机长期城市内，打开「经营中心 → 接入 AI」。默认只读。勾选岗位允许的操作，设置单笔限额、最低现金和有效期。保存城市代码与一次性显示的游戏密钥。
    Open Business → AI access in an online career city. Choose scopes, cap, cash reserve and expiry. Save the city code and one-time game key.

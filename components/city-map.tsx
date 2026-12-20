@@ -5,6 +5,7 @@ import { isCareer, timeLeft } from '../lib/calendar.mjs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, ChevronDown, Crosshair, Expand, MapPin, Minus, Plus, RotateCcw, RotateCw, Scan, Shrink } from 'lucide-react';
 import { cityLang, cityPlan, ringsFor, completion, districtName, lotAt, projectSites, siteLabel } from '../lib/city-sites.mjs';
+import { streetSite } from '../lib/roadworks.mjs';
 import { clamp, createCity, fitCamera, initialCamera, projection } from '../lib/city-renderer.mjs';
 import { members, participates } from '../lib/ownership.mjs';
 import { PLANS } from '../lib/development.mjs';
@@ -82,14 +83,14 @@ function placement(items:Mark[],active:string,p:ReturnType<typeof projection>){
     const result=new Map<string,{x:number,y:number,mini:boolean}>();
     for(const m of [...items].sort((a,b)=>Number(b.project.id===active)-Number(a.project.id===active)
         || Number(b.project.state==='open')-Number(a.project.state==='open'))) {
-        const [x,y]=p.at(m.lot.x,0,m.lot.z);
+        const [x,y]=p.at(m.lot.x,m.lot.deck||0,m.lot.z);
         if(x<0||x>p.width||y<0||y>p.height) continue;
         const selected=m.project.id===active;
         if(m.project.state==='land'&&!selected){
             result.set(m.site,{x,y,mini:true});continue;
         }
         const limit=selected?67:31, left=clamp(x,limit,p.width-limit);
-        const h=m.project.state==='done'?6:m.project.state==='building'?2+completion(m.project)*.071:2;
+        const h=m.lot.street?1.3:m.project.state==='done'?6:m.project.state==='building'?2+completion(m.project)*.071:2;
         const base=Math.max(68,y-29-Math.min(p.height*.33,p.scale*h*.71));
         let mini=true;
         for(const offset of [0,-33,33,-66,66]){
@@ -114,7 +115,8 @@ function Overview({view,items,rings,active,jump,select,lang,buyable}:any){
         const paths:Record<string,string>={};
         for(const l of cityPlan(rings)){
             if(l.zone==='R')continue;
-            paths[l.use]=(paths[l.use]||'')+'M'+(l.x-3)+' '+(l.z-3)+'h6v6h-6z';
+            const use=l.type===7?'park':l.use;
+            paths[use]=(paths[use]||'')+'M'+(l.x-3)+' '+(l.z-3)+'h6v6h-6z';
         }
         return paths;
     },[rings]);
@@ -125,7 +127,7 @@ function Overview({view,items,rings,active,jump,select,lang,buyable}:any){
                 if(!matrix)return;
                 const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
                 const dist=(m:Mark)=>Math.hypot(m.lot.x-x,m.lot.z-y);
-                const hit=marks.filter((m:Mark)=>dist(m)<6).sort((a:Mark,b:Mark)=>dist(a)-dist(b))[0];
+                const hit=marks.filter((m:Mark)=>m.lot.street ? Math.abs(m.lot.x-x)<4 && Math.abs(m.lot.z-y)<1 : dist(m)<6).sort((a:Mark,b:Mark)=>dist(a)-dist(b))[0];
                 const vacant=buyable.find((m:Mark)=>dist(m)<3.19);
                 if(hit||vacant)select((hit||vacant).project.id);
                 else jump(x,y);
@@ -244,7 +246,10 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
         if(!pointers.current.delete(e.pointerId)||moved.current)return;
         const rect=e.currentTarget.getBoundingClientRect();
         const [x,z]=view.ground(e.clientX-rect.left,e.clientY-rect.top,.2);
-        const hit=renderer.current?.pick(view,items,e.clientX-rect.left,e.clientY-rect.top)||items.find(({lot})=>Math.abs(x-lot.x)<(lot.zone==='R'?9:3.65)&&Math.abs(z-lot.z)<(lot.zone==='R'?2:3.65));
+        const hit=renderer.current?.pick(view,items,e.clientX-rect.left,e.clientY-rect.top)||items.find(({lot})=>{
+            if(lot.street)return Math.abs(x-lot.x)<lot.halfLength && Math.abs(z-lot.z)<lot.halfWidth;
+            return Math.abs(x-lot.x)<(lot.zone==='R'?9:3.65)&&Math.abs(z-lot.z)<(lot.zone==='R'?2:3.65);
+        });
         if(hit)select(hit.project.id);
         else {
             const lot=buyable.find(m=>Math.abs(x-m.lot.x)<3.19&&Math.abs(z-m.lot.z)<3.19);
@@ -272,9 +277,11 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
                     const pin=positions.get(site);
                     if(!pin)return null;
                     const current=site===active?.site;
-                    const [x,y]=view.at(lot.x,.3,lot.z);
-                    const a=lot.zone==='R'?8.98:3.28,b=lot.zone==='R'?1.46:3.28;
-                    const corners=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([i,j])=>view.at(lot.x+i,.32,lot.z+j).join(',')).join(' ');
+                    const [x,y]=view.at(lot.x,lot.street ? .09+lot.deck:.3,lot.z);
+                    const a=lot.halfLength??(lot.zone==='R'?8.98:3.28), b=lot.halfWidth??(lot.zone==='R'?1.46:3.28);
+                    const edge=lot.deck?[-a,-1.27,1.27,a]:[-a,a];
+                    const corners=[-b,b].flatMap((j,k)=>(k?edge.slice().reverse():edge).map(i=>
+                        view.at(lot.x+i,lot.street ? .09+(Math.abs(i)<a?lot.deck:0) : .32,lot.z+j).join(','))).join(' ');
                     return <g key={site} className={'pin-'+status(p)+(current?' current':'')}>
                         <polygon points={corners} stroke="var(--site)" fill="var(--site)" strokeDasharray={p.state==='land'&&!current?'5 3':undefined} strokeWidth={current?3:1.5} fillOpacity={current ? .22 : .09}/>
                         {!pin.mini && <><path d={'M'+x+' '+y+'L'+pin.x+' '+pin.y} stroke="#1a342d" strokeWidth="3.7"/>
@@ -303,7 +310,7 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
 export function mapProjects(state:any,city:Controller):Mark[]{
     const items=state.projects.map((p:any)=>{
         const site=city.sites.get(p.id);
-        return {site,lot:lotAt(site),project:{...p,mapTime:state.time,career:isCareer(state)?{minutes:(state.career||state.solo).minutes}:undefined}};
+        return {site,lot:streetSite(lotAt(site),p),project:{...p,mapTime:state.time,career:isCareer(state)?{minutes:(state.career||state.solo).minutes}:undefined}};
     }).filter((m:Mark)=>!!m.lot);
     for(const d of state.properties||[]){
         const linked=items.find((m:Mark)=>m.project.id===d.project);
@@ -317,7 +324,7 @@ export function mapProjects(state:any,city:Controller):Mark[]{
     }
     const used=new Set(items.map((m:Mark)=>m.site));
     for(const p of state.cityHistory||[])if(!used.has(p.site)&&lotAt(p.site)){
-        items.push({site:p.site,lot:lotAt(p.site),project:{...p,id:'past-'+p.site,archived:true}});
+        items.push({site:p.site,lot:streetSite(lotAt(p.site),p),project:{...p,id:'past-'+p.site,archived:true}});
     }
     return items;
 }
