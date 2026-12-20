@@ -64,3 +64,6 @@ next-env.d.ts
 /deploy/tencent/data/
 /deploy/tencent/*.local
 *.key
+
+# Optional original soundtrack renderer
+/scripts/music/__pycache__/

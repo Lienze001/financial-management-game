@@ -58,3 +58,18 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:16px;margin:20p
 .lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}.lobby-companies{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.lobby-selected{outline:2px solid var(--accent,#9fd0af)}.room-lobby{margin-bottom:24px}
 
 .cash-sound-menu{position:relative}.cash-sound-menu summary{cursor:pointer;white-space:nowrap}.cash-sound-menu>div{position:absolute;z-index:20;right:0;top:100%;margin-top:6px;min-width:170px;padding:12px;border:1px solid currentColor;border-radius:9px;background:var(--panel,#172720);display:grid;gap:7px}.cash-sound-menu label{display:flex;align-items:center;gap:6px}.cash-sound-menu input{width:auto}
+
+.cash-sound-menu>div{width:min(235px,82vw);min-width:0;max-height:65dvh;overflow:auto;gap:9px;color:var(--ink);border-color:var(--line);box-shadow:0 12px 36px #0003}
+.cash-sound-menu small{font-size:12px;color:var(--muted);line-height:1.35}
+.cash-sound-menu input{accent-color:var(--accent)}
+.cash-sound-menu .music-volume{border-bottom:1px solid var(--line);padding-bottom:9px}
+.cash-sound-menu input[type=range]{flex:1;min-width:0;width:100%;padding:0;margin:0;cursor:pointer;border:0;box-shadow:none;height:24px}
+.cash-sound-menu output{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right;font-size:12px}
+.desk-settings .cash-sound-menu>div{left:0;right:auto}
+@media(max-width:650px){
+    header:not(.desk-bar) .cash-sound-menu>div{position:fixed;inset:72px 12px auto auto;z-index:70}
+    .desk-settings .cash-sound-menu>div{max-height:calc(100dvh - 135px)}
+}
+.cash-sound-menu label{margin-top:0;line-height:1.45}
+.cash-sound-menu input[type=checkbox]{margin:0 2px 0 0}
+.cash-sound-menu>div>button{justify-content:space-between;text-align:left}

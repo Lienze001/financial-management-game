@@ -17,6 +17,7 @@ You won the bid. You built it. When do you get paid?
 [城市大厅 · City lobby](https://whereismymoney.games/?cities=1) ·
 [玩法 · How to play](#how-to-play) ·
 [接入 AI · AI access](#external-play) ·
+[游戏原声 · Soundtrack](#soundtrack) ·
 [本地运行 · Run locally](#run-locally) ·
 [参与贡献 · Contribute](#contribute) ·
 [Star 趋势](#star-history)
@@ -166,6 +167,29 @@ Scheduled calls send company data and strategy to your model provider. Its fees 
 <summary>手机端授权界面 · Mobile permissions</summary>
 
 <img src="docs/screenshots/dec18-phone.png" width="320" alt="接入 AI · AI access" />
+
+</details>
+
+<a id="soundtrack"></a>
+## 🎧 游戏原声 · Original soundtrack
+
+选好模式后，对应曲目会循环播放。点右上角的 **声音** 调节音量，进入地图后从 **设置与退出 → 声音** 打开。音乐和到账提示可以分别开关。收到工程款或贷款时，音乐会短暂降低音量。切换到其他标签页会暂停音乐，回来后从原处继续。
+
+Each mode has its own looping score. Open **Audio** in the header or **Settings & exit → Audio** on the map. Music and cash alerts have separate controls. Music dips briefly for payment and loan alerts, pauses in background tabs and resumes when you return.
+
+| 游戏模式 · Mode | 曲目 · Track | 循环时长 · Loop |
+| --- | --- | ---: |
+| 建筑王朝 · Construction Dynasty | [晨光账本 · Morning Ledger](public/sounds/morning-ledger.mp3) | 2:00 |
+| 不中标就破产 · Bid or Bust | [密封标书 · Sealed Envelope](public/sounds/sealed-envelope.mp3) | 1:36 |
+| 老板，回款呢？ · Cash Crunch | [周转余量 · Float](public/sounds/float.mp3) | 1:16.8 |
+| 蓝图之外 · Beyond the Blueprint | [复写纸 · Carbon Paper](public/sounds/carbon-paper.mp3) | 2:00 |
+
+<details>
+<summary>重新生成配乐 · Render the score</summary>
+
+游戏构建直接使用仓库里的 MP3。想改编音乐，可在独立 Python 环境安装 NumPy、SciPy 和 imageio-ffmpeg，然后运行 `python3 scripts/music/render.py`。每首曲目前后各保留半秒，用于循环衔接。
+
+The game ships with all four MP3s. To change the arrangements, edit the [score and synthesizer](scripts/music/render.py). Run `python3 scripts/music/render.py` with NumPy, SciPy and imageio-ffmpeg installed. Keep the half-second wrap at each end and match the loop lengths in [the Web Audio player](lib/score.mjs).
 
 </details>
 

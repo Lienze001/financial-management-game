@@ -1,5 +1,10 @@
 # Release validation
 
+## Original soundtrack · 2026-12-19
+
+- The TypeScript check, standalone Tencent build and all 103 Node tests passed. The music tests cover mode selection, loop boundaries, stale audio decodes and muting during a switch.
+- The four bundled MP3s match the game client assets byte for byte. Each includes half a second of extra audio at each end for seamless looping.
+
 ## Shared cities, equipment and external play · 2026-12-18
 
 - Node.js 24.24.0 passed all 100 tests in `tests/*.mjs`, the TypeScript check, the [standalone build](../deploy/tencent/README.md) and the external client syntax check.
