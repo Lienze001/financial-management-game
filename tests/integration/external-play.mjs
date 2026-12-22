@@ -34,7 +34,7 @@ const moved=await Promise.all([1,2].map(()=>call('external_move',issued,payload)
 assert.equal(moved.filter(x=>x.duplicate).length,1);
 const next=await read(issued);
 assert.equal(next.company.cash,s.company.cash-lot.price);
-assert.equal(next.properties[0].plans.length,4);
+assert.deepEqual(next.properties[0].plans.map(p=>p.plan),['homes','shops','office','depot','hq']);
 assert.equal(next.recent[0].type,'land_buy');
 assert.equal(next.teamRevision,s.teamRevision+1);
 await call('external_move',issued,{...payload,requestId:crypto.randomUUID()},400);

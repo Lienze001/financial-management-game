@@ -57,16 +57,17 @@ export default function Business({state,act,api,busy,c,summary,start,setTab}:any
         const allowed=m.permissions.includes(id);
         const approval=m.members.length>1&&data.amount>=m.approvalThreshold;
         return <button disabled={busy||!allowed||off||m.bankrupt} title={!allowed?c('职位无权限','Role required'):label}
-            onClick={()=>act(id,data)}>{approval?c('申请审批 · ','Request · '):''}{label}</button>
+            onClick={()=>{if(id!=='biz_expand'||window.confirm(c('支付地价及配套费，购入全部 25 块土地？','Buy all 25 lots including utilities?')+' · '+money(data.amount)))act(id,data)}}>{approval?c('申请审批 · ','Request · '):''}{label}</button>
     };
     const cards=(pairs:any[])=> <div className="biz-grid">{pairs.map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>;
     const row=(xs:any[],key:any)=> <tr key={key}>{xs.map((x,i)=><td key={i}>{x}</td>)}</tr>;
     const table=(cols:any[],rows:any[][])=> <div className="biz-table"><table><thead>{row(cols,'h')}</thead><tbody>{rows.map((xs,i)=>row(xs,i))}</tbody></table></div>;
-    const stats=b.months.map((x:any)=>[x.month,x.data[plan]]);
+    const u=state.urban||{},release=b.release;
+    const stats=b.months.map((x:any)=>[x.month,x.data[plan]]).filter(([,x]:any[])=>x);
     const log=internal?m.messages:b.messages;
     const equity=m.financials?.balance?.equity||0;
     const quotes=b.mortgages.find((x:any)=>x.site===chosen)||b.mortgages[0];
-    const holding=mine.filter((x:any)=>x.status==='ready');
+    const holding=mine.filter((x:any)=>x.status==='ready'&&x.plan==='hq');
     const hq=holding.find((x:any)=>x.site===chosen)||holding[0];
     return <div className="biz">
         <nav className="biz-tabs">{tabs.map(([id,title])=><button key={id} aria-pressed={id===page} onClick={()=>{go(id);edit('');choose('');sendTo('');show('')}}>{title}</button>)}</nav>
@@ -97,7 +98,16 @@ export default function Business({state,act,api,busy,c,summary,start,setTab}:any
             <div className="biz-title"><h3>{c('房地产月报','Property history')}</h3><select value={plan} onChange={e=>select(e.target.value)}>{Object.keys(PLANS).map(p=><option value={p} key={p}>{name(p)}</option>)}</select></div>
             {stats.length?table([c('月','Month'),c('成交','Sales'),c('均价','Price'),c('月租','Rent'),c('空置率','Vacancy'),c('在建','Pipeline')],stats.map(([month,x]:any)=>[month,x.sales,money(x.price),money(x.rent),x.vacancy==null?'—':x.vacancy+'%',x.pipeline])):<p>{c('月底生成首份报告','First report at month end')}</p>}
             <small>{c('价格和租金单位为万美元。无样本显示 —。','Prices and rents in USD 10k. No data shown as —.')}</small>
-            <div className="biz-line"><b>{c('新区','District')} · {b.rings}</b>{button('biz_expand',c('出资 25 万 · 扩展 64 块','Fund 64 lots · $250k'),{amount:25,revision:b.rings},b.rings>=12)}</div>
+            <h3>{c('市政投资','City investment')}</h3>
+            {cards([[c('上月税收','Monthly taxes'),money(u.lastTax||0)],[c('其他行业贡献','Other industries'),money(u.otherTax||0)],[c('城市扩地','Expansion'),money(u.land||0)+(release?' / '+money(release.works):'')],[c('道路升级','Roads'),money(u.street||0)+' / '+money(40)],[c('更新储备','Renewal reserve'),money(u.renewal||0)],[c('累计补偿','Compensation paid'),money(u.compensation||0)]])}
+            {u.lastRoad&&<p>{c('最近升级路段','Last upgrade')} · {u.lastRoad} · Lv.{u.roads[u.lastRoad]}</p>}
+            <details><summary>{c('税款与地价规则','Taxes and land prices')}</summary>
+                <p>{c('其他行业自动经营。工程回款、租售与资产成交按 2% 由市场另缴，借款与报价不计税。每月按 43%、27%、30% 分配给扩地、道路和更新。','Other sectors run automatically. The market remits 2% on contracts paid, rents and sales. Monthly shares are 43% for land, 27% for roads and 30% for renewal.')}</p>
+                <p>{c('城市用储备用地，每次开放 25 块。道路每升一级，临街地价提升 6%，邻近地块提升 3%，累计最多 24%。','Each public release opens 25 reserve lots. Road upgrades add 6% to frontage and 3% nearby per level, capped at 24%.')}</p>
+            </details>
+            {release?<><h3>{c('企业整片开发','Private development')} · {release.sites[0]} – {release.sites.at(-1)}</h3>
+            <p>{c('土地','Land')} {money(release.land)} + {c('配套','Utilities')} {money(release.works)} · {c('25 块产权全部归公司','All 25 titles belong to your company')}</p>
+            <div className="biz-line">{button('biz_expand',c('购入新区','Acquire district')+' · '+money(release.price),{amount:release.price,revision:b.rings},m.cash<release.price)}</div></>:<p>{c('已达城市边界','City boundary reached')}</p>}
         </>}
         {page==='trade'&&<>
             <h3>{c('同城交易与清算','Market & liquidation')}</h3>
@@ -137,6 +147,7 @@ export default function Business({state,act,api,busy,c,summary,start,setTab}:any
             <div className="biz-line"><input placeholder={c('标志 · 1–3 字','Logo · 1–3 chars')} maxLength={3} value={logo} onChange={e=>rename(e.target.value)}/>
             {colors.map((v,i)=><button aria-label={v} key={v} className="biz-color" aria-pressed={color===i} style={{background:v}} onClick={()=>tint(i)}/>)}
             {button('biz_identity',c('保存','Save'),{logo,color},!logo)}</div>
+            {!hq&&<p>{c('在自有地块选择「总部大楼建设」，竣工后启用。','Choose Corporate headquarters on your land. It opens at completion.')}</p>}
             {hq&&<div className="biz-line"><select value={hq.site} onChange={e=>choose(e.target.value)}>{holding.map((x:any)=><option key={x.site}>{x.site}</option>)}</select>{button('biz_hq',hq.hq?c('现总部','Current HQ'):c('设为总部','Set as HQ'),{site:hq.site,revision:hq.revision},!!hq.hq)}</div>}
             <h3>{c('净资产目标','Equity milestones')}</h3>
             {[1000,10000].map((n,i)=><div key={n}><div className="biz-line"><b>{i?c('一亿美元','$100m'):c('一千万美元','$10m')}</b><span>{m.milestones?.includes(n)?'✓':money(Math.max(0,equity/n*100))+'%'}</span></div><progress max={n} value={Math.max(0,equity)}/></div>)}

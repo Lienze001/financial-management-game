@@ -50,9 +50,19 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
     const blocked=(type:string)=>!editable||!me.permissions?.includes(type)||!!prior;
     const index=marketIndex(state);
     const quote:any=me?developmentQuote(lot,plan,me,state,index):null;
-    const plans:any=me&&(!d||d.status==='parcel')?Object.fromEntries(Object.keys(PLANS).map(k=>[k,investment(state,lot,k,developmentQuote(lot,k,me,state,index),index,d?.book??landPrice(lot))])):{};
+    const plans:any=me&&(!d||d.status==='parcel')?Object.fromEntries(Object.keys(PLANS).map(k=>[k,investment(state,lot,k,developmentQuote(lot,k,me,state,index),index,d?.book??landPrice(lot,state.urban))])):{};
     const result=plans[plan];
-    const market=d?.market;
+    const market=d?.market,terms=d?.renewal;
+    const renewalButton=(type:string,label:string,amount:number,loss=0,unfunded=false)=>{
+        const text=label+' · '+cash(amount);
+        return <ActionControl className="estate-action" actionType={type} disabled={blocked(type)||unfunded||(type!=='estate_surrender'&&amount>me.cash)}
+            onClick={()=>{
+                const scope=type==='estate_area'?terms.sites.join(', '):site;
+                const writeoff=loss?c('另核销楼宇账面成本 ','Building write-off ')+cash(loss):'';
+                if(window.confirm([text,scope,writeoff,c('确认执行？','Proceed?')].filter(Boolean).join('\n')))
+                    doIt(type,{amount,...(type==='estate_area'?{stamp:terms.stamp}:{})});
+            }}>{submit(amount+loss,text)}</ActionControl>;
+    };
     const ask=price===''?d?.sale:Number(price);
     const minAsk=Math.round(d?.sale*70)/100,maxAsk=Math.round(d?.sale*130)/100;
     const invalid=!Number.isFinite(ask)||ask<minAsk||ask>maxAsk||Math.round(ask*100)/100!==ask;
@@ -66,7 +76,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
     const doIt=(type:string,extra:any={})=>act(type,{site,revision:d?.revision,...extra});
     const submit=(n:number,text:string)=>pending(n)?c('申请审批','Request approval')+' · '+text:text;
     const canStart=state.canDevelop&&(!d||mine&&d.status==='parcel');
-    const funds=me?.cash-(!d?landPrice(lot):0);
+    const funds=me?.cash-(!d?landPrice(lot,state.urban):0);
     const status=d?statusLabel(d):c('可购空地','Vacant site');
     const stopped=state.solo?.paused||state.career?.stopped;
     const stopHint=state.career&&(state.career.manager!==me?.id||!me.permissions.includes('career_clock'))?
@@ -82,7 +92,9 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
             {d.lastTender.plan===plan&&d.lastTender.suggested!=null&&<><br/>{c('建议新预算 ','Suggested cap ')}{cash(d.lastTender.suggested)}</>}
             <br/>{c('预算可调整，确认发标后才会重新托管。','You can edit this amount. Escrow starts when you publish.')}</p>}
         {d?.builder&&stat(c('承建公司','Builder'),company(d.builder))}
-        {!d&&stat(c('土地价格','Land price'),cash(landPrice(lot)))}
+        {(market?.access||quote?.access)>0&&stat(c('道路地价加成','Road premium'),'+'+(market?.access||quote.access)+'%')}
+        {d?.district&&stat(c('改造片区','Redevelopment area'),d.district)}
+        {!d&&stat(c('土地价格','Land price'),cash(landPrice(lot,state.urban)))}
         {mine&&d.status!=='sold'&&stat(c('已投入成本','Carrying cost'),cash(d.book))}
         {mine&&<SpecialtySavings savings={d.buildSavings} language={language} locked/>}
         {mine&&d.escrow>0&&stat(c('已托管','Held in escrow'),cash(d.escrow))}
@@ -96,6 +108,7 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
                 </ActionControl>
                 <p>{funds<0?c('可用现金不足','Insufficient cash'):c('购地后可自建或发标。','Build or tender after purchase.')}</p>
             </>}
+            {plan==='hq'&&<p className="estate-hint">{c('总部大楼竣工后自动迁入。原总部保留为物业，新总部出租或出售时腾退。','Headquarters move here at handover. Your previous building is retained. Leasing or listing vacates HQ.')}</p>}
             <h3>{c('竣工预估 · 毛利 / 月净租','At opening · margin / net rent')}</h3>
             <div className="plan-options">{Object.keys(PLANS).map(k=><button key={k} aria-pressed={k===plan}
                 onClick={()=>{setPlan(k);setBudget('');}}>{title(k,language)}<small>{tierTitle(plans[k].future.tier,c)}</small><strong>{value(plans[k].margin)} / {value(plans[k].net)}</strong></button>)}</div>
@@ -173,6 +186,22 @@ export function DevelopmentPanel({mark,state,language,act,busy,setTab,goOpen}:an
             {stat(c('本轮成交概率','Sale chance per visit'),d.buyerChance+'%')}
             <ActionControl className="estate-action" actionType="estate_unlist" disabled={blocked('estate_unlist')} onClick={()=>doIt('estate_unlist')}>{c('撤牌并重新定价','Withdraw listing')}</ActionControl>
             <p>{d.buyerChance===0?c('报价高于市场估值的 125%，暂时没有买家。','No buyers above 125% of market value.'):c('成交按挂牌价收款，挂牌期间仍需付维护费。','Paid at the asking price only on sale. Upkeep continues until sold.')}</p>
+        </>}
+        {mine&&market&&['ready','listed','leased'].includes(d.status)&&(state.career||state.solo?.mode==='free')&&<>
+            {stat(c('房龄','Age'),market.age+c(' 个月',' months'))}
+            {stat(c('楼体损耗','Building wear'),market.wear+'%')}
+            {terms&&<details className="estate-forecast"><summary>{c('更新改造与拆迁','Renovation & clearance')}</summary>
+                <p>{c('满 6 个月后逐月老化。翻新恢复楼体价值，拆除保留土地，可自建或发标。','Wear starts after six months. Refit restores the structure. Clearance keeps the land for a self-build or tender.')}</p>
+                {terms.renovate>0&&renewalButton('estate_renovate',c('翻新改造','Refit'),terms.renovate)}
+                {renewalButton('estate_demolish',c('自费拆除','Clear building'),terms.demolish,d.book-d.land)}
+                {terms.sites.length>1&&<>
+                    <p>{terms.sites.join(' · ')}</p>
+                    <p>{c('拆除上述地块全部楼宇，含规划费 ','Clear all buildings above. Design fee included ')}{cash(terms.planFee)}</p>
+                    {renewalButton('estate_area',c('成片规划与拆迁','Plan & clear district'),terms.area,terms.writeoff)}
+                </>}
+                <p>{c('自愿征收按估值的 110% 补偿，产权转给城市，由市政发拆迁标。','Voluntary buyout at 110% of valuation transfers title to the city for tendered demolition.')}</p>
+                {renewalButton('estate_surrender',terms.funded?c('接受征收','Accept buyout'):c('市政资金不足','Awaiting city funds'),terms.surrender,0,!terms.funded)}
+            </details>}
         </>}
         {mine&&(d.lien||d.offer||d.hq)&&<strong>{d.offer?c('交易中 · 经营中心可撤单','Listed in Business'):d.lien?c('抵押中 · 还清后可售','Mortgaged'):c('公司总部','Headquarters')}</strong>}
         {mine&&!d.offer&&state.canDevelop&&market&&d.status==='ready'&&<>

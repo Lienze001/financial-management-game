@@ -16,16 +16,19 @@ const op=(t,body)=>request({code:h.code,round:1,requestId:crypto.randomUUID(),..
 let state=await request({type:'state',code:h.code},a.token),e=state.institutions.equipment[0];
 const race=await Promise.all([op(a,{type:'equipment_buy',asset:e.id,assetRevision:e.revision}),op(b,{type:'equipment_buy',asset:e.id,assetRevision:e.revision})]);assert.deepEqual(race.map(x=>x.status).sort(),[200,400]);
 const winner=race[0].status===200?a:b,loser=winner===a?b:a;state=await request({type:'state',code:h.code},winner.token);e=state.institutions.equipment.find(x=>x.id===e.id);assert.equal(e.owner,state.me.id);
-const listing=await op(winner,{type:'equipment_list',asset:e.id,assetRevision:e.revision,price:40});assert.equal(listing.status,200);e=listing.institutions.equipment.find(x=>x.id===e.id);
-const id=crypto.randomUUID(),trade={type:'equipment_buy',asset:e.id,assetRevision:e.revision,requestId:id};const dup=await Promise.all([op(loser,trade),op(loser,trade)]);assert(dup.every(x=>x.status===200));const sold=await request({type:'state',code:h.code},winner.token);assert.equal(sold.me.financials.balance.fixedAssets,0);assert.equal(sold.me.disposalGain,-8);
+const basis=e.book,price=Math.round(e.replacement*e.condition*80)/100;
+const listing=await op(winner,{type:'equipment_list',asset:e.id,assetRevision:e.revision,price});assert.equal(listing.status,200);e=listing.institutions.equipment.find(x=>x.id===e.id);
+const id=crypto.randomUUID(),trade={type:'equipment_buy',asset:e.id,assetRevision:e.revision,requestId:id};const dup=await Promise.all([op(loser,trade),op(loser,trade)]);assert(dup.every(x=>x.status===200));const sold=await request({type:'state',code:h.code},winner.token);assert.equal(sold.me.financials.balance.fixedAssets,0);assert.equal(sold.me.disposalGain,Math.round((price-basis)*100)/100);
 // Two different purchases by one company must not spend the same cash twice.
+const stock=sold.institutions.equipment.filter(x=>x.owner==='dealer'&&x.price>0).sort((a,b)=>a.price-b.price).slice(0,2);
+assert.equal(stock.length,2);
+const budget=Math.ceil(stock[1].price);
 const cap=spawnSync('python3',['-c',`import sqlite3,json,sys
 p=json.load(sys.stdin);c=sqlite3.connect(p['db']);r=json.loads(c.execute('select data from rooms where code=?',(p['code'],)).fetchone()[0])
-t=next(x for x in r['teams'] if x['id']==p['id']);t['profit']=round(t['profit']-(t['cash']-50),2);t['cash']=50
+t=next(x for x in r['teams'] if x['id']==p['id']);t['profit']=round(t['profit']-(t['cash']-p['budget']),2);t['cash']=p['budget']
 c.execute('update rooms set data=?,version=version+1 where code=?',(json.dumps(r),p['code']));c.commit()
-`],{input:JSON.stringify({db:dir+'/'+db,code:h.code,id:sold.me.id}),encoding:'utf8'});assert.equal(cap.status,0,cap.stderr);
-const stock=(await request({type:'state',code:h.code},winner.token)).institutions.equipment.filter(x=>x.owner==='dealer'&&x.price>=26&&x.price<=42).slice(0,2);
-assert(stock[0].price+stock[1].price>50);
+`],{input:JSON.stringify({db:dir+'/'+db,code:h.code,id:sold.me.id,budget}),encoding:'utf8'});assert.equal(cap.status,0,cap.stderr);
+assert(stock[0].price+stock[1].price>budget);
 const double=await Promise.all(stock.map(x=>op(winner,{type:'equipment_buy',asset:x.id,assetRevision:x.revision})));assert.deepEqual(double.map(x=>x.status).sort(),[200,400]);
 const hostile=await op(h,{type:'bank_borrow',amount:30});assert.equal(hostile.status,400);
 state=await op(loser,{type:'bank_borrow',amount:30});assert.equal(state.status,200);assert.equal(state.me.debt,30);assert.equal(state.me.financials.balance.balanceDifference,0);

@@ -4,7 +4,7 @@ import { isCareer, timeLeft } from '../lib/calendar.mjs';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, ChevronDown, Crosshair, Expand, MapPin, Minus, Plus, RotateCcw, RotateCw, Scan, Shrink } from 'lucide-react';
-import { cityLang, cityPlan, ringsFor, completion, districtName, lotAt, projectSites, siteLabel } from '../lib/city-sites.mjs';
+import { cityLang, zonedPlan,zonedLot, ringsFor, completion, districtName, lotAt, projectSites, siteLabel } from '../lib/city-sites.mjs';
 import { streetSite } from '../lib/roadworks.mjs';
 import { clamp, createCity, fitCamera, initialCamera, projection } from '../lib/city-renderer.mjs';
 import { members, participates } from '../lib/ownership.mjs';
@@ -59,7 +59,7 @@ const scroll=(node:HTMLElement|null)=>node?.scrollIntoView({block:'start',behavi
 export function useCityMap(state:any,setTab:(tab:string)=>void,language:string){
     const [focus,setFocus]=useState<Focus>({id:'',serial:0});
     const [hidden,setHidden]=useState(false);
-    const sites=projectSites(state?.projects||[],state?.cityHistory,state?.properties);
+    const sites=projectSites(state?.projects||[],state?.cityHistory,state?.properties,state);
     const l=langIndex(language);
     useEffect(()=>{setFocus({id:'',serial:0}); setHidden(false);},[state?.round,state?.code]);
     function locate(id:string){
@@ -78,6 +78,7 @@ export function useCityMap(state:any,setTab:(tab:string)=>void,language:string){
 }
 type Controller=ReturnType<typeof useCityMap>;
 
+const landmark=(p:any)=>p?.state==='done'&&(p.property?.plan==='hq'||p.property?.hq);
 function placement(items:Mark[],active:string,p:ReturnType<typeof projection>){
     const placed:{x:number,y:number,wide:number}[]=[];
     const result=new Map<string,{x:number,y:number,mini:boolean}>();
@@ -89,7 +90,8 @@ function placement(items:Mark[],active:string,p:ReturnType<typeof projection>){
         if(m.project.state==='land'&&!selected){
             result.set(m.site,{x,y,mini:true});continue;
         }
-        const limit=selected?67:31, left=clamp(x,limit,p.width-limit);
+        const tower=landmark(m.project);
+        const limit=selected?67:31, left=clamp(x+(tower?Math.min(155,p.width*.29):0),limit,p.width-limit);
         const h=m.lot.street?1.3:m.project.state==='done'?6:m.project.state==='building'?2+completion(m.project)*.071:2;
         const base=Math.max(68,y-29-Math.min(p.height*.33,p.scale*h*.71));
         let mini=true;
@@ -108,18 +110,18 @@ function placement(items:Mark[],active:string,p:ReturnType<typeof projection>){
 }
 
 // The inset shares world coordinates with the full canvas, including expansion belts.
-function Overview({view,items,rings,active,jump,select,lang,buyable}:any){
+function Overview({urban,view,items,rings,active,jump,select,lang,buyable}:any){
     const half=90+rings*16;
     const outline=[[0,0],[view.width,0],[view.width,view.height],[0,view.height]].map(([x,y])=>view.ground(x,y).join(',')).join(' ');
     const blocks=useMemo(()=>{
         const paths:Record<string,string>={};
-        for(const l of cityPlan(rings)){
+        for(const l of zonedPlan(rings,urban)){
             if(l.zone==='R')continue;
             const use=l.type===7?'park':l.use;
             paths[use]=(paths[use]||'')+'M'+(l.x-3)+' '+(l.z-3)+'h6v6h-6z';
         }
         return paths;
-    },[rings]);
+    },[rings,urban]);
     const marks=items.filter((m:Mark)=>m.project.state!=='land'||m.site===active?.site);
     return <svg className="desk-overview" viewBox={[-half,-67,2*half,134].join(' ')}
             aria-label={lang==='zh'?'全城导航图':'City overview'} role="img" onClick={e=>{
@@ -142,7 +144,7 @@ function Overview({view,items,rings,active,jump,select,lang,buyable}:any){
     </svg>;
 }
 
-export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=false,buyable=[],expansion=0}:{expansion?:number;buyable?:Mark[];overview?:boolean;items:Mark[];world:Mark[];active?:Mark;focus:Focus;onSelect:(id:string)=>void;lang:string;wide:boolean}){
+export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=false,buyable=[],expansion=0,urban}:{urban?:any;expansion?:number;buyable?:Mark[];overview?:boolean;items:Mark[];world:Mark[];active?:Mark;focus:Focus;onSelect:(id:string)=>void;lang:string;wide:boolean}){
     const l=langIndex(lang),t=(key:string)=>dictionary[key][l];
     const box=useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null);
     const renderer=useRef<ReturnType<typeof createCity>|null>(null);
@@ -155,7 +157,13 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
     const [mode,setMode]=useState<'fit'|'center'|'manual'>('fit');
     const {width:w,height:h}=size;
     const fit=()=>fitCamera(items.map(m=>m.lot),w,h,true);
-    const center=(lot:any)=>setCamera(prev=>({...prev,x:lot.x,z:lot.z,zoom:clamp(Math.max(prev.zoom,2.12),2.12,4.8)}));
+    const center=(lot:any)=>setCamera(prev=>{
+        const tower=landmark(world.find(m=>m.site===lot.site)?.project);
+        if(!tower)return {...prev,x:lot.x,z:lot.z,zoom:clamp(prev.zoom,2.12,4.8)};
+        const back=5.9;
+        return {...prev,x:lot.x-back*Math.sin(prev.yaw),z:lot.z-back*Math.cos(prev.yaw),
+            tilt:.76,zoom:clamp(Math.min(w/86,h/49)>0?h/(Math.min(w/86,h/49)*24):2.12,2.12,3.5)};
+    });
     const view=projection(camera,Math.max(w,1),Math.max(h,1));
     const positions=placement(items,active?.project.id,view);
     const fitted=items.map(m=>m.site).join(',');
@@ -192,8 +200,8 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
     },[focus.serial]);
     useEffect(()=>{
         if(!w||!h||!renderer.current)return;
-        try{renderer.current.draw(view,world,expansion);}catch{setFailed(true);}
-    },[camera,size,world,expansion]);
+        try{renderer.current.draw(view,world,expansion,urban);}catch{setFailed(true);}
+    },[camera,size,world,expansion,urban]);
 
     const rings=Math.max(expansion,ringsFor(world.map(m=>m.site))),bound=92+rings*16;
     function move(next:Camera) {
@@ -277,7 +285,7 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
                     const pin=positions.get(site);
                     if(!pin)return null;
                     const current=site===active?.site;
-                    const [x,y]=view.at(lot.x,lot.street ? .09+lot.deck:.3,lot.z);
+                    const [x,y]=landmark(p)?view.at(lot.x+view.right[0]*2.08,6,lot.z+view.right[2]*2.08):view.at(lot.x,lot.street ? .09+lot.deck:.3,lot.z);
                     const a=lot.halfLength??(lot.zone==='R'?8.98:3.28), b=lot.halfWidth??(lot.zone==='R'?1.46:3.28);
                     const edge=lot.deck?[-a,-1.27,1.27,a]:[-a,a];
                     const corners=[-b,b].flatMap((j,k)=>(k?edge.slice().reverse():edge).map(i=>
@@ -294,13 +302,13 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
                 const pos=positions.get(site);
                 if(!pos || (p.state==='land'&&pos.mini))return null;
                 const current=site===active?.site;
-                const title=siteLabel(site,lang)+' · '+translate(p.name,lang);
+                const title=siteLabel(site,lang)+' · '+translate(p.name,lang)+(p.property?.hq?' · '+p.property.hq.logo:'');
                 return <button key={site} type="button" className={'city-pin pin-'+status(p)+(current?' current':'')+(pos.mini?' mini':'')}
                     style={{left:pos.x,top:pos.y}} aria-label={title} title={title} aria-pressed={current} onClick={()=>select(p.id)}>
-                    {!pos.mini && <>{site}{current&&<span>{p.state==='open'?timeLeft(p,p.closes-(p.mapTime||0),lang):p.state==='building'?completion(p)+'%':p.rebidAt!=null?(lang==='zh'?'重招 ':'Retry ')+timeLeft(p,p.rebidAt-p.mapTime,lang):t(p.state)}</span>}</>}
+                    {!pos.mini && <>{p.property?.hq?'HQ · ':''}{site}{current&&<span>{p.state==='open'?timeLeft(p,p.closes-(p.mapTime||0),lang):p.state==='building'?completion(p)+'%':p.rebidAt!=null?(lang==='zh'?'重招 ':'Retry ')+timeLeft(p,p.rebidAt-p.mapTime,lang):t(p.state)}</span>}</>}
                 </button>;
             })}
-            {overview&&<Overview {...{items,rings,active,view,select,lang,buyable}} jump={(x:number,z:number)=>move({...camera,x,z})}/>}
+            {overview&&<Overview urban={urban} {...{items,rings,active,view,select,lang,buyable}} jump={(x:number,z:number)=>move({...camera,x,z})}/>}
             <div className="city-compass"  aria-hidden="true"><b>N</b><span style={{transform:'rotate('+camera.yaw+'rad)'}}/></div>
             <div className="city-tools">{tools.map(([key,Icon,fn])=><button type="button" key={key} title={t(key)} aria-label={t(key)} onClick={fn}><Icon size={19}/></button>)}</div>
         </>}
@@ -310,12 +318,12 @@ export function Viewport({items,world,active,focus,onSelect,lang,wide,overview=f
 export function mapProjects(state:any,city:Controller):Mark[]{
     const items=state.projects.map((p:any)=>{
         const site=city.sites.get(p.id);
-        return {site,lot:streetSite(lotAt(site),p),project:{...p,mapTime:state.time,career:isCareer(state)?{minutes:(state.career||state.solo).minutes}:undefined}};
+        return {site,lot:streetSite(zonedLot(lotAt(site),state.urban),p),project:{...p,mapTime:state.time,career:isCareer(state)?{minutes:(state.career||state.solo).minutes}:undefined}};
     }).filter((m:Mark)=>!!m.lot);
     for(const d of state.properties||[]){
         const linked=items.find((m:Mark)=>m.project.id===d.project);
         if(linked){linked.project.property=d;continue;}
-        const lot=lotAt(d.site);
+        const lot=zonedLot(lotAt(d.site),state.urban);
         if(!lot)continue;
         const phase=d.status==='parcel'?'parcel':d.status==='building'?'building':d.status==='halted'?'terminated':'done';
         items.push({site:d.site,lot,project:{id:buildId(d.site),property:d,archived:true,
@@ -371,7 +379,7 @@ export default function CityMap({state,language,city}:{state:any;language:string
                 </button>)}
             </div>
             <div className="city-body">
-                <Viewport expansion={state.expansion} world={items} items={shown} active={active} lang={language} focus={request} wide={wide} onSelect={setChoice}/>
+                <Viewport urban={state.urban} expansion={state.expansion} world={items} items={shown} active={active} lang={language} focus={request} wide={wide} onSelect={setChoice}/>
                 <div className="city-info">
                     {p ? <>
                         <label className="city-chooser"><select aria-label={t('heading')} value={p.id} onChange={e=>{

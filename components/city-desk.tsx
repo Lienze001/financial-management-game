@@ -11,7 +11,7 @@ import { Globe2, Truck, Activity, Building2, Check, ChevronRight, Clock3, Gavel,
 import Business,{useReturn,colors} from './business';
 import { DevelopmentPanel, Portfolio } from './development';
 import { mapProjects, Viewport } from './city-map';
-import { cityPlan, completion, districtName, ringsFor, siteLabel, stageOf, workKind } from '../lib/city-sites.mjs';
+import { zonedPlan, completion, districtName, ringsFor, siteLabel, stageOf, workKind } from '../lib/city-sites.mjs';
 import { members, participates } from '../lib/ownership.mjs';
 import { translate } from '../lib/i18n.mjs';
 import { ActionControl } from './company-access';
@@ -50,7 +50,7 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
     const contractor=p.contractor||(p.owner?members(p).map((m:any)=>state.teams.find((t:any)=>t.id===m.id)?.name).filter(Boolean).join(' + '):'');
     const shared={state,language,busy,act,p};
     const next=<button className="desk-next" onClick={goOpen}>{c('查看在招项目','Browse open tenders')}<ChevronRight size={16}/></button>;
-    if(p.state==='land'||p.property&&(p.developer===me?.id||p.archived))
+    if(p.state==='land'||p.property&&(p.property.company===me?.id||p.archived))
         return <DevelopmentPanel key={site+'-'+(p.property?.status==='parcel'||!p.property?'plan':p.property.status)+'-'+(p.property?.lastTender?p.property.revision:'')} {...{mark,state,language,act,busy,setTab,goOpen}}/>;
     const kind=workKind(p);
     const stage=kind==='new'?[null,c('基坑开挖','Excavation'),c('基础施工','Foundations'),c('主体结构','Structure'),c('外立面施工','Cladding')][stageOf(p)]:c(...kinds[kind]);
@@ -60,6 +60,9 @@ function SitePanel({mark,state,language,act,busy,bids,setBids,setTab,goOpen}:any
             {open?<strong className="site-clock"><Clock3 size={15}/>{timeLeft(state,p.closes-state.time,language)}</strong>:<b>{site}</b>}
         </div>
         <h2>{tr(p.name)}</h2>
+        {p.renewal&&<div className="estate-forecast"><strong>{c('市政更新','Urban renewal')} · {p.sites.join(' / ')}</strong>
+            {p.compensation>0&&<p>{c('征收补偿已付','Compensation paid')} · {p.compensation} {c('万美元','× $10k')}</p>}
+        </div>}
         <div className="desk-address"><MapPin size={15}/>{siteLabel(site,language)}<span>{c(...kinds[kind])}</span></div>
         {p.developer&&<div className="estate-forecast">
             <strong>{c('业主发标','Developer tender')} · {state.teams.find((t:any)=>t.id===p.developer)?.name}</strong>
@@ -132,8 +135,8 @@ export default function CityDesk(props:any){
     const {state,solo,city,tab,setTab,controls,language,children,alert,connected}=props;
     const c=wording(language),s=state.solo, me=state.me;
     const world=mapProjects(state,city);
-    const reserved=new Set(world.map(m=>m.site));
-    const land:typeof world=cityPlan(Math.max(state.expansion||0,ringsFor(reserved))).filter((l:any)=>l.use==='vacant'&&!reserved.has(l.site))
+    const reserved=new Set<string>([...(state.urban?.reserved||[]),...world.map(m=>m.site)]);
+    const land:typeof world=zonedPlan(Math.max(state.expansion||0,ringsFor(reserved)),state.urban).filter((l:any)=>l.use==='vacant'&&!reserved.has(l.site))
         .map((l:any)=>({site:l.site,lot:l,project:{state:'land',id:'land-'+l.site,name:c('待开发地块','Undeveloped parcel')}}));
     const open=world.filter(m=>m.project.state==='open');
     const lastSite=useRef('');
@@ -259,7 +262,7 @@ export default function CityDesk(props:any){
             </div>
         </aside>
         <div className="desk-map" id="city-map">
-            <Viewport expansion={state.expansion} overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} buyable={filter==='all'&&state.canDevelop?land:[]} onSelect={selectMap}/>
+            <Viewport urban={state.urban} expansion={state.expansion} overview items={shown} world={world} active={active} focus={request} lang={language} wide={false} buyable={filter==='all'&&state.canDevelop?land:[]} onSelect={selectMap}/>
             <div className="desk-filters">{['all','open','building','land','done',...(me?['own']:[])].map(k=>
                 <button key={k} className={'pin-'+k} aria-pressed={filter===k} onClick={()=>apply(k)}>
                     {k==='all'?<Layers3 size={14}/>:k==='land'?<Sprout size={15}/>:<i/>}{c(...statuses[k])} <b>{matches(k).length}</b>

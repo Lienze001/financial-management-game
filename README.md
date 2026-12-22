@@ -64,6 +64,18 @@ Cloud Bay is your workspace once trading starts. Select a yellow parcel or pin, 
 
 Vacant land is available for development. New builds progress through excavation, foundations, framing and cladding to handover. Retrofits keep the existing building. Completed projects stay on the map between years in Construction Dynasty.
 
+### 总部大楼与城市更新 · Headquarters and urban renewal
+
+![总部大楼游戏内渲染 · Headquarters in the game renderer](docs/screenshots/headquarters.png)
+
+在自己的空地上选 **总部大楼建设**，可以自行施工，也可以委托另一家公司。竣工时公司迁入新总部，原楼仍归你。塔冠和入口广场的 M 徽章使用公司配色。
+
+在 **建筑王朝 → 经营中心 → 行情** 查看市政资金。城市用税款建设道路、开放储备用地和更新老城区。公司也可以支付土地与配套费用，一次取得相邻的 25 块产权。购入旧楼后，在地块详情中选择翻新、拆除或成片改造。清场后仍可自建或发标。
+
+Select **Corporate headquarters** on your own parcel. Build it yourself or invite bids. Your company moves in at handover and keeps its previous building. The crown and the plaza emblem use your company colors.
+
+In **Construction Dynasty → Business → Market**, track taxes funding roads, new land and renewal contracts. Buy a serviced district of 25 adjoining lots, or acquire neighboring properties and redevelop them together. Once cleared, each site can be built in-house or put out to tender.
+
 ## 💼 经营中心 · Business
 
 拿到大单后，账上的钱够撑到回款吗？打开 **经营中心 → 现金**，查看未来 30 天的现金预测，再对照年报和信用评级。联机长期城市里，你可以抵押已竣工的物业，向其他公司借款，或拍卖一块地。也可以和同行聊天、查看各公司的净资产排名，在另一座城市开设分公司。
@@ -79,11 +91,11 @@ Can you keep construction going until the client pays? Open **Business → Cash*
 
 ## 🏙️ 动态房地产市场 · Dynamic property market
 
-在地图上点一块空地，切换公寓、商铺、办公楼和仓库，比较竣工时的预计售价、毛利、投资回报率、年化内部收益率和保本出租率。附近即将竣工的同类项目也会影响测算。展开「当前行情与测算依据」和「查看需求依据」，可以看到区位、模拟人口、周边三街区的配套、经济周期和同类供应。全城公司共享行情。同区同类楼盘在建按半栋计，竣工后按一栋计，卖出仍占供应。
+在地图上点一块空地，切换公寓、商铺、办公楼、仓库和总部大楼，比较竣工时的预计售价、毛利、投资回报率、年化内部收益率和保本出租率。附近即将竣工的同类项目也会影响测算。展开「当前行情与测算依据」和「查看需求依据」，可以看到区位、模拟人口、周边三街区的配套、经济周期和同类供应。全城公司共享行情。同区同类楼盘在建按半栋计，竣工后按一栋计，卖出仍占供应。
 
-Select a vacant site to compare apartments, shops, offices and warehouses. Compare projected resale returns, annualized IRR and break-even occupancy after accounting for nearby projects due to finish. Open **Market & assumptions** and **Demand breakdown** to see how location, simulated population, nearby amenities, the economic cycle and competing supply affect value. All firms share the market. Construction counts as half a building. Completed buildings still count after a sale.
+Select a vacant site to compare apartments, shops, offices, warehouses and headquarters. Compare projected resale returns, annualized IRR and break-even occupancy after accounting for nearby projects due to finish. Open **Market & assumptions** and **Demand breakdown** to see how location, simulated population, nearby amenities, the economic cycle and competing supply affect value. All firms share the market. Construction counts as half a building. Completed buildings still count after a sale.
 
-[![四种开发方案与区位需求明细 · Development options and local demand](docs/screenshots/dec18-land.png)](https://whereismymoney.games/?cities=1)
+[![开发方案与区位需求明细 · Development options and local demand](docs/screenshots/dec18-land.png)](https://whereismymoney.games/?cities=1)
 
 | 市场行情 · Demand | 估值系数 · Price factor | 目标出租率 · Target occupancy |
 | --- | ---: | ---: |
