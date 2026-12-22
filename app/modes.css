@@ -83,3 +83,32 @@ header:has(.wmm) .headerRight{flex-wrap:wrap;max-width:100%;justify-content:flex
  .mode-card:not(.era){display:flex}
  .mode-card:not(.era) .mode-scene{height:auto;aspect-ratio:400/150}
 }
+
+.account-wait{display:grid;place-items:center;min-height:75vh;color:var(--accent);font-size:1.25rem;font-weight:700}
+.account-strip,.account-strip span,.save-status,.account-strip .profile-link,.account-seat,.account-switch{display:flex;align-items:center;gap:.55rem}
+.account-strip{flex-wrap:wrap;justify-content:flex-end;margin:0 0 1rem;padding:.5rem 0;color:var(--muted);font-size:.86rem}
+.account-strip button,.save-status{font-size:.85rem}
+.account-strip button{padding:.48rem .92rem}
+.account-strip span,.save-status{color:var(--muted);line-height:1.45}
+.account-strip .profile-link,.account-strip .text-link,.account-switch button,.player-dialog .dialog-x{color:var(--accent);border:0;background:none;overflow-wrap:anywhere}
+.account-switch button:hover,.account-strip .text-link:hover,.account-strip .profile-link:hover{text-decoration:underline}
+.account-strip svg,.save-status svg,.account-seat svg{flex-shrink:0}
+.player-dialog{z-index:100;width:min(92vw,425px);max-height:90dvh;overflow:auto;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:clamp(1.25rem,5vw,2rem);margin:auto;box-shadow:0 24px 88px #0006;overflow-wrap:anywhere}
+.player-dialog::backdrop{background:#061311a8;backdrop-filter:blur(5px)}
+.player-dialog .dialog-x{position:absolute;right:12px;top:12px;padding:9px;display:grid}
+.player-dialog h2{margin:.6rem 0 1rem;line-height:1.25;font-size:1.6rem}
+.player-dialog p{font-size:.93rem;line-height:1.6;color:var(--muted);margin:.65rem 0 1rem}
+.player-dialog form,.player-dialog label,.player-dialog section{display:grid;gap:.6rem}
+.player-dialog label{font-size:.91rem;font-weight:600;margin-bottom:.5rem;color:var(--ink)}
+.player-dialog input{font-size:1rem;width:100%;min-width:0;padding:.8rem;background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--ink)}
+.player-dialog code,.account-seat{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:.9rem;color:var(--accent);margin-bottom:.6rem}
+.player-dialog code{display:block;user-select:all}
+.player-dialog>button:not(.dialog-x),.player-dialog section{width:100%;margin-top:.9rem}
+.player-dialog section{padding:1rem;border-radius:12px;border:1px solid var(--line)}
+.player-dialog section p{margin:0}
+.account-switch{justify-content:space-between;flex-wrap:wrap}
+.account-switch button{padding:.6rem 0;font-size:.88rem}
+.sync-alert{padding:1rem;border:1px solid var(--rust);border-radius:12px;margin-bottom:.8rem}
+.sync-alert button{margin:.45rem}
+.needs-help,.player-dialog p.needs-help,.account-strip .needs-help{color:var(--rust)}
+@media(max-width:550px){.account-strip{justify-content:flex-start}.account-strip>span:first-child{width:100%}}

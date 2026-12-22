@@ -1,3 +1,4 @@
+import {dispatch} from './accounts.mjs';
 import {createServer} from 'node:http';
 import {POST} from '../../app/api/game/route.ts';
 const port=Number(process.env.PORT||3218);
@@ -21,11 +22,15 @@ const server=createServer({requestTimeout:15000,headersTimeout:10000},async (req
   if(req.method!=='POST')return error(405,'Use POST');
   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return error(415,'Expected JSON');
   try {
+    const action=req.headers['x-wmm-account'];
+    if ((action||req.headers['x-wmm-player']) && (from!==origin || req.headers['sec-fetch-site']==='cross-site')) return error(403,'Invalid origin');
+    const limit=action==='save'?2*1024*1024:16384;
     let bytes=0; const chunks=[];
-    for await(const chunk of req){bytes+=chunk.length;if(bytes>16384)return error(413,'请求过长');chunks.push(chunk)}
-    const request=new Request(origin+'/api/game',{method:'POST',body:Buffer.concat(chunks),headers:{'content-type':'application/json',origin,authorization:req.headers.authorization||''}});
-    const response=await POST(request);
+    for await(const chunk of req){bytes+=chunk.length;if(bytes>limit)return error(413,'请求过长');chunks.push(chunk)}
+    const body=Buffer.concat(chunks);
+    const request=new Request(origin+'/api/game',{method:'POST',body,headers:{'content-type':'application/json',origin,authorization:req.headers.authorization||''}});
+    const response=await dispatch(req,res,body,request,POST);
     res.statusCode=response.status;res.end(Buffer.from(await response.arrayBuffer()));
-  } catch {error(500,'服务器暂时不可用')}
+  } catch(e) {if(e.status>=400 && e.status<500)return error(e.status,e.message);error(500,'服务器暂时不可用')}
 });
 server.listen(port,'127.0.0.1',()=>console.log('Ready on loopback',port));

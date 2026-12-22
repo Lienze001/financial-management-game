@@ -93,7 +93,7 @@ export function ModeHub({solo,network}:{solo:Solo;network?:React.ReactNode}) {
         </>}
         {screen==='free'&&network}
         {(screen==='free'||screen==='cash') && <section className="panel career-entry">
-            {screen==='free'&&<h2>{zh?'本机单人经营':'Local solo career'}</h2>}
+            {screen==='free'&&<h2>{zh?'单人经营':'Solo career'}</h2>}
             {saves[screen] && <>
                 <h2>{screen==='free'?(zh?'第 '+career.year+' 年':'Year '+career.year):'Cash Crunch'} · {saves[screen].finished?(zh?'已结算':'Finished'):screen==='free'?(zh?'第 '+(1+Math.floor(career.time/24))+' 天 / 30 天':'Day '+(1+Math.floor(career.time/24))+' / 30'):clock(saves[screen].time)}</h2>
                 <Summary company={saves[screen]} zh={zh}/>
@@ -130,7 +130,7 @@ export function ModeHub({solo,network}:{solo:Solo;network?:React.ReactNode}) {
                 </div></article>)}</div>
             <p>{zh?'生存目标 · 12 分钟内完工两份新合同，期末现金至少 10 万美元，权益为正，全程无新增贷款违约。历史背景下的虚构经营情境，数值为游戏设定。':'Survive 12 minutes, deliver 2 new contracts and finish with $100k cash, positive equity and no new defaults. Fictional scenarios inspired by history.'}</p>
         </>}
-        <p className="save-note">{zh?'单人存档保存在当前浏览器。建筑王朝开表后离线继续，手动暂停才会停表。故事和回款挑战切换标签页时暂停。':'Solo saves stay in this browser. Careers run offline until paused. Switching tabs pauses stories and Cash Crunch.'}</p>
+        <p className="save-note">{zh?'登录后自动同步单人存档，游客进度仅保存在当前浏览器。建筑王朝开表后离线继续，手动暂停才会停表。故事和回款挑战切换标签页时暂停。':'Sign in for cloud saves. Guest progress stays in this browser. Careers run offline until paused. Switching tabs pauses stories and Cash Crunch.'}</p>
     </section>;
 }
 

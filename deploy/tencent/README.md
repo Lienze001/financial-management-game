@@ -2,7 +2,13 @@
 
 [游戏首页](https://whereismymoney.games/) · [城市大厅](https://whereismymoney.games/?cities=1) · [南湾市](https://whereismymoney.games/?career=A17C0001) · [北港市](https://whereismymoney.games/?career=E28B0002)
 
-线上游戏运行在腾讯云香港。Nginx 提供 HTTPS 和静态资源，Node.js 在本机处理联机请求，SQLite 保存房间和城市。单机进度和联机席位凭证由浏览器按网址分别保存。自行部署会创建独立的游戏世界。
+线上游戏运行在腾讯云香港。Nginx 提供 HTTPS 和静态资源，Node.js 在本机处理联机请求，SQLite 保存房间和城市。账号、会话、单人存档和联机席位绑定保存在同一个 SQLite 库。游客数据仍按网址保存在浏览器。自行部署会创建独立的游戏世界。
+
+## 账号与跨设备续玩
+
+账号服务随 Node 服务启动，首次运行会自动创建独立账号表。升级时同时部署网页和服务端，并在 Nginx 的游戏接口使用仓库示例中的请求体上限和真实来源地址设置。单个存档请求上限为 2 MiB。请仅通过 HTTPS 对外提供服务，保持 Node 监听本机回环地址。数据库备份包含用户数据，请限制读取权限。旧版 Worker 独立运行时只能使用游客模式。
+
+玩家可通过用户名和密码登录。会话有效期为 30 天。请单独保存首次注册时显示的找回码，重设密码会撤销所有旧会话并更换找回码。导入联机席位需要原浏览器中的有效凭证。单人存档按模式及故事年代独立保存，遇到并发修改时由玩家选择保留哪份进度。
 
 ## 本机构建和验证
 
@@ -23,6 +29,7 @@ node dist/tencent/server.mjs
 ```sh
 export GAME_TEST_ORIGIN=http://127.0.0.1:3218
 curl -fsS "$GAME_TEST_ORIGIN/health"
+node tests/integration/accounts.mjs
 node tests/integration/lobby.mjs
 node tests/integration/public-worlds.mjs
 node tests/integration/career.mjs

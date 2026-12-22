@@ -1,4 +1,6 @@
 'use client';
+import {AccountBar, PlayerGate, SyncStatus} from '../components/player-account';
+import {player,playerHeaders,gameRead,gameWrite,leaveRoom,roomLink} from '../components/player-store';
 import { intervalCopy, timeUnit, isCareer, timeLeft } from '../lib/calendar.mjs';
 import RetenderStatus from '../components/retender-status';
 import CityDesk from '../components/city-desk';
@@ -47,7 +49,8 @@ import EconomicsRules from '../components/economics-rules';
 type State = any;
 const num = (x: number) => Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 1 });
 const clock = (x: number) => `${Math.floor(Math.max(0, x) / 60).toString().padStart(2, '0')}:${Math.floor(Math.max(0, x) % 60).toString().padStart(2, '0')}`;
-export default function Page() {
+export default function Page() { return <PlayerGate><Game/></PlayerGate>; }
+function Game() {
     const [language, setLanguage] = useState<'zh' | 'en' | 'es' | 'fr' | 'hi'>('zh');
     const tr = (value: string) => translate(value, language);
     useEffect(() => {
@@ -77,7 +80,7 @@ export default function Page() {
     const [saveFailed,setSaveFailed]=useState(false);
     const [invite,setInvite]=useState<any>(null), [careerSaves,setCareerSaves]=useState<any[]>([]);
     function sharedSaves(){
-        try {return JSON.parse(localStorage.getItem('wmm:shared')||'{}')||{};} catch {return {};}
+        try {return JSON.parse(gameRead('wmm:shared')||'{}')||{};} catch {return {};}
     }
     function listCareers(rooms:any){
         setCareerSaves(Object.values(rooms).map(({code,name}:any)=>({code,name})));
@@ -107,7 +110,7 @@ export default function Page() {
         const c = params.get('room');
         if (c) { solo.setScreen('multi'); setCode(c.toUpperCase()); }
         try {
-            const saved = localStorage.getItem('fmg-session');
+            const saved = roomLink(c) || gameRead('fmg-session');
             if (saved) {
                 const s = JSON.parse(saved);
                 setSavedRoom(s.code);
@@ -124,7 +127,7 @@ export default function Page() {
         const rooms=sharedSaves();
         if(rooms[s.code]?.token===s.token){
             delete rooms[s.code];
-            try{localStorage.setItem('wmm:shared',JSON.stringify(rooms));}catch{}
+            try{gameWrite('wmm:shared',JSON.stringify(rooms));}catch{}
         }
         listCareers(rooms);
         const ticket=invitation(s.code);
@@ -133,7 +136,7 @@ export default function Page() {
         setLostSeat(true);solo.go('free');
     }
     async function api(payload: any, s = session): Promise<any> {
-        const r = await fetch('/api/game', { method: 'POST', ...(payload.type==='state'?{signal:AbortSignal.timeout(12000)}:{}), headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.token } : {}) }, body: JSON.stringify({ marketVersion: 1, round: state?.round ?? 1, teamRevision: state?.me?.actionRevision ?? 0, ...payload, code: payload.code || s?.code, requestId: crypto.randomUUID() }) });
+        const r = await fetch('/api/game', { method: 'POST', ...(payload.type==='state'?{signal:AbortSignal.timeout(12000)}:{}), headers: { 'Content-Type': 'application/json', ...playerHeaders(), ...(s && s.token!=='@account' ? { Authorization: 'Bearer ' + s.token } : {}) }, body: JSON.stringify({ marketVersion: 1, round: state?.round ?? 1, teamRevision: state?.me?.actionRevision ?? 0, ...payload, code: payload.code || s?.code, requestId: crypto.randomUUID() }) });
         let data: any;
         try {
             data = await r.json();
@@ -153,13 +156,13 @@ export default function Page() {
                 location.assign('/?career='+encodeURIComponent(data.code));
                 return;
             }
-            const saved=localStorage.getItem('wmm:shared');
+            const saved=gameRead('wmm:shared');
             if(saved)JSON.parse(saved);
-            localStorage.setItem('wmm:shared',saved||'{}');
+            gameWrite('wmm:shared',saved||'{}');
             const d=await api({type,...data},null);
             const rooms=sharedSaves(), s={code:d.code,token:d.token};
             rooms[d.code]={...s,name:d.me.name};
-            try{localStorage.setItem('wmm:shared',JSON.stringify(rooms));listCareers(rooms);}
+            try{gameWrite('wmm:shared',JSON.stringify(rooms));listCareers(rooms);}
             catch{setSaveFailed(true);}
             setInvite(null);setLostSeat(false);setSession(s);setState(d);setGuideOpen(false);
             history.replaceState(null,'','?career='+d.code);
@@ -176,7 +179,7 @@ export default function Page() {
         try {
             const d = await api({ type, code, name, memberName, minutes, lobbyPublic, gameMode: "full" }, null);
             const s = { code: d.code, token: d.token };
-            localStorage.setItem('fmg-session', JSON.stringify(s));
+            gameWrite('fmg-session', JSON.stringify(s));
             setSession(s);
             setSavedRoom(s.code);
             setState(d);
@@ -252,9 +255,9 @@ export default function Page() {
     }, [session]);
     useEffect(() => { setBids({}); setTab('market'); setError(''); }, [state?.round,state?.code]);
     function leave() {
-        if (!confirm(tr('退出本设备后将清除本机公司的访问凭证。确认退出？')))
+        if (!confirm(player?(language==='zh'?'退出房间？可从账号里重新进入。':'Leave room? You can resume from your account.'):tr('退出本设备后将清除本机公司的访问凭证。确认退出？')))
             return;
-        localStorage.removeItem('fmg-session');
+        leaveRoom();
         setSession(null);
         setSavedRoom('');
         setState(null);
@@ -299,7 +302,7 @@ export default function Page() {
     useEffect(()=>{if(state?.phase==='finished')setTab('market');},[state?.phase]);
     const desk=!!state && ['running','paused'].includes(state.phase) && !state.solo?.pending;
     const audioControls=useGameAudio(state,solo.screen,language);
-    const controls=<>{audioControls}<ThemePicker language={language}/><LanguagePicker language={language} onChange={chooseLanguage}/><>{state?.career || (session&&!state&&solo.screen==='free') ? <><span className="live"><i className={connected?'':'offline'}/>{connected?tr('联机同步'):tr('连接中断')}</span><button disabled={busy} onClick={exitCareer}>{language==='zh'?'保存并返回':'Save and exit'}</button></> : state?.solo ? <button onClick={()=>solo.go()}>{language==='zh'?'保存并返回':'Save and exit'}</button> : session || solo.screen==='multi' ? <>{session && <span className="live"><i className={connected ? '' : 'offline'}/>{connected ? tr('联机同步') : tr('连接中断')}</span>}<button onClick={openGuide}>{language==='zh'?'联机指引':'Multiplayer guide'}</button><button onClick={() => setRules(true)}>{language==='zh'?'规则手册':'Rules'}</button>{session && <button onClick={leave}>{tr("退出")}</button>}</> : null}</></>;
+    const controls=<>{state?.solo&&<SyncStatus zh={language==='zh'}/>}{audioControls}<ThemePicker language={language}/><LanguagePicker language={language} onChange={chooseLanguage}/><>{state?.career || (session&&!state&&solo.screen==='free') ? <><span className="live"><i className={connected?'':'offline'}/>{connected?tr('联机同步'):tr('连接中断')}</span><button disabled={busy} onClick={exitCareer}>{language==='zh'?'保存并返回':'Save and exit'}</button></> : state?.solo ? <button onClick={()=>solo.go()}>{language==='zh'?'保存并返回':'Save and exit'}</button> : session || solo.screen==='multi' ? <>{session && <span className="live"><i className={connected ? '' : 'offline'}/>{connected ? tr('联机同步') : tr('连接中断')}</span>}<button onClick={openGuide}>{language==='zh'?'联机指引':'Multiplayer guide'}</button><button onClick={() => setRules(true)}>{language==='zh'?'规则手册':'Rules'}</button>{session && <button onClick={leave}>{tr("退出")}</button>}</> : null}</></>;
     const guide=<>{!state?.solo && !state?.career && solo.screen!=='free' && (session || solo.screen==='multi') && showGuide && (!!session || guideOpen) && <QuickGuide key={(state?.code || 'welcome') + ':' + (state?.round || 1)} mandatory={mandatoryGuide} progress={state?.guideStep || 0} busy={busy} onAdvance={(step: number) => act('guide_step', { step })} language={language} onClose={closeGuide} onRules={() => setRules(true)}/>}</>;
     const rulePanel=<>{localize(rules && <div className="modalback" role="presentation" onClick={() => setRules(false)}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" onClick={e => e.stopPropagation()}><button className="close" onClick={() => setRules(false)}>{tr("关闭 ×")}</button><div className="eyebrow">{tr("PLAYBOOK / 公开规则")}</div><h2 id="rulesTitle">{tr("把公司经营到最后")}</h2>{localize((!state || state.modelVersion === 2) ? (!state || state.contextVersion ? <ContextRules language={language}/> : <><p>{localize(language !== 'zh' ? 'Legacy round: its original mechanics remain active. Start a new round for the revised simulation rules.' : '旧规则局：继续使用原有机制。重新开局后使用新版游戏规则。', language)}</p><ModernRules language={language}/></>) : <><p>{tr("每队一家公司、可使用多台设备。初始现金 160，无负债；标准施工队 1 支。主持人开始后，所有设备约每 2.5 秒同步一次。比赛可暂停，刷新保留本机身份。不要在共享设备上留下主持人会话。")}</p><h3>{tr("适用范围 · 美国联邦密封投标经营模式")}</h3><p>{tr("参考 FAR 的联邦施工密封投标程序，不声称适用于所有美国州、地方或私人合同。50 个行业标签用于模拟市场，私人办公楼等标签不意味着这些现实项目受 FAR 约束。本文所列为参考基线；实际采购需看招标文件、机构补充规定及 RFO 偏离条款。")}</p><p>{tr("本游戏选择公开项目金额区间，隐藏政府内部估算及可用资金；金额区间不是硬性报价上限。旧 FAR 36.204 规定项目金额区间；RFO Part 36 已调整结构，因此不将其表述为所有机构目前一致适用的要求。")}</p><p><b>{tr("政府估算不是废标线。")}</b>{tr("报价高于内部估算仍可提交并中标；本游戏仅以另行模拟的可用资金检查能否授标。资金不足会记录为未授标，不等同于法律上的自动废标。现实中价格合理性、可用资金与承包商履约能力需采购官判断和记录；游戏的自动检查只是经营替代。")}</p><p>{localize(language !== 'zh' ? 'The bidding window, milestone schedules, payment delays, employee scores, upgrades, and input limits are simulation mechanics. Bonds, wage standards, bid corrections, protests, full responsibility reviews, and witnessed tie drawings are not modeled.' : '竞标时间、分段付款回款计划、到账延迟、员工评分、升级与数值上限均为经营设定。未模拟担保、工资标准、投标错误更正、抗议、完整资格审查和抽签见证。', language)}</p><div className="legalrefs"><a href="https://www.acquisition.gov/far/36.203" target="_blank" rel="noreferrer">{tr("36.203 政府估算")}</a><a href="https://www.acquisition.gov/far/36.204" target="_blank" rel="noreferrer">{tr("36.204 金额区间基线")}</a><a href="https://www.acquisition.gov/far-overhaul/far-part-deviation-guide/far-overhaul-part-36" target="_blank" rel="noreferrer">{localize("RFO Part 36", language)}</a><a href="https://www.acquisition.gov/far/14.401" target="_blank" rel="noreferrer">{tr("14.401 收标保密")}</a><a href="https://www.acquisition.gov/far/14.402-1" target="_blank" rel="noreferrer">{tr("14.402-1 公开开标")}</a><a href="https://www.acquisition.gov/far/14.408-1" target="_blank" rel="noreferrer">{tr("14.408-1 授标")}</a><a href="https://www.acquisition.gov/far/14.408-6" target="_blank" rel="noreferrer">{tr("14.408-6 同价优先顺序")}</a><a href="https://www.acquisition.gov/far/9.104-1" target="_blank" rel="noreferrer">{tr("9.104-1 履约能力")}</a><a href="https://www.acquisition.gov/far/32.702" target="_blank" rel="noreferrer">{tr("32.702 可用资金")}</a></div><h3>{tr("01 · 机会与竞争")}</h3><p>{tr("默认每 90 秒发布一批项目，每批至少 2 个，随参赛公司数增加。主持人可以关闭自动波次，随时发 1 或 2 个项目。最后 4 分钟停止新项目发布。40 秒秘密竞标，开标前不公开报价、投标数量和投标身份；开标后公开报价和经营审核记录。只有本公司的投标状态可见。假设所有公司投标文件合格且法定同价优先资格相同，在通过经营履约及资金检查的报价中按最低价授标，同价抽签。")}</p><h3>{tr("项目池 · 50 个，不重复抽取")}</h3><p>{tr("新房间使用 50 个项目，每局由服务器随机打乱顺序，自动波次和手动发布共用一个项目池；抽完即止。小规模比赛可能只发布其中一部分，因此本局实际发布的行业比例不保证等于整个项目池。更新前已开局的房间保留原规则。")}</p><p>{tr("分布依据用户提供的市场截图。截图包含正负指标，并非项目数量占比；本游戏假设每个行业基数为 100，以“100＋截图指标”作为权重，归一化到 50 个后用最大余数法取整。仓库与联邦项目分开计算。这是经营分配假设，不代表真实市场份额。")}</p><div className="tablewrap"><table><thead><tr><th>{tr("行业")}</th><th>{tr("截图指标")}</th><th>{tr("项目数")}</th><th>{tr("比例")}</th></tr></thead><tbody>{localize(MARKET.map((m: any) => <tr key={tr(m.sector)}><td>{tr(m.sector)}</td><td>{localize(m.change > 0 ? '+' : '', language)}{localize(m.change, language)}</td><td>{localize(m.count, language)}</td><td>{localize(m.count * 2, language)}%</td></tr>), language)}</tbody></table></div><BankruptcyRules language={language}/><EconomicsRules language={language} riskVersion={state?.riskVersion ?? 1}/><h3>{tr("02 · 资金与升级")}</h3><p>{localize(language !== 'zh' ? 'Completed upgrades: cost −7% per level, duration −10% per level, crews +1 slot per level. Upgrade times: 75 / 75 / 100 seconds. Prices rise with level. Loans add 40 debt and 36 cash after a fee of 4; debt limit 80. Upgrades, wellbeing, and financing fees reduce profit.' : '升级完成后：成本每级−7%、工期每级−10%、队伍每级+1施工位；耗时75/75/100秒，价格随等级提高。借款每笔40，融资费4，到账36，借款上限80。升级、福利与融资费扣减利润。', language)}</p><h3>{tr("03 · 员工疲劳")}</h3><p>{tr("初始疲劳 10。每秒每个标准项目累积 0.11，加班项目 0.20，再除以公司队伍容量。无项目时每秒恢复 0.13；全员休息 45 秒时每秒恢复 0.45，且不能投标。疲劳范围 0–100。达到 70 后施工推进率降到 80%，新项目基础成本 +10%。")}</p><p>{tr("加班项目初始工期缩短 25%，每个加班项目额外扣员工评价 2。福利投入 12、45 秒生效，疲劳 −25，评价 +4（福利加分累计最多 12）。")}</p><h3>{tr("05 · 主持建议")}</h3><p>{tr("讲解规则 2 分钟 → 经营 15–20 分钟 → 复盘 3 分钟。分析：低价是否值得？扩大施工队伍能否缓解疲劳？最终利润率是否掩盖了资金压力？")}</p><p className="small">{tr("所有数据、风险概率与员工评价公式均为经营假设，不代表真实施工或劳动研究结论。房间有效期 7 天；公司名和成绩向房间参与者可见，不要输入真实个人信息。")}</p></>, language)}</section></div>, language)}</>;
     const alertPanel=<>{localize(error && <div className="error" role="alert">{tr(error)}<button onClick={() => setError('')}>×</button></div>, language)}</>;
@@ -340,6 +343,7 @@ export default function Page() {
     return <CompanyAccessContext.Provider value={state?.me}><><BidNotifications state={state} language={language}/><header><a className="brand wmm" href="/" onClick={e=>{if (!session){e.preventDefault();setGuideOpen(false);solo.go()}}}><img className="wmm-mark" src="/apple-touch-icon.png" alt="" width={40} height={40}/>Where's My Money?</a><div className="headerRight">{state?.projects?.length>0 && !state.solo?.pending && ['paused','running','finished'].includes(state.phase) && city.shortcut}{controls}</div></header><main>{alertPanel}
     {guide}
     {!session && !state?.solo ? <>
+        <AccountBar language={language}/>
         {lostSeat&&solo.screen==='free'&&<div className="panel" role="status">{language==='zh'?'你的席位已交接或访问权限已失效。需要重新加入时，请向总经理索取新邀请。':'Your seat changed or access expired. Ask the general manager for a new invitation to return.'}<button onClick={()=>setLostSeat(false)}>{language==='zh'?'知道了':'Dismiss'}</button></div>}
         {savedRoom && ['home','multi'].includes(solo.screen) && <a className="saved-room" href={'/?room='+encodeURIComponent(savedRoom)}>{language==='zh'?'返回联机房间':'Resume room'} · {savedRoom}</a>}
         {solo.screen !== 'multi' ? <ModeHub solo={solo} network={<CareerEntry zh={language==='zh'} join={enterCareer} busy={busy} invite={invite} saves={careerSaves}/>}/> : <><section className="mode-hub"><button onClick={()=>{setGuideOpen(false);solo.go()}}>{language==='zh'?'返回模式选择':'All modes'}</button><div className="mode-intro"><div className="mode-label">Bid or Bust</div><h1>{language==='zh'?'不中标就破产':'Multiplayer lobby'}</h1><p>{language==='zh'?'每家公司 1 到 4 人。选择公开房间，或用房间码加入朋友的公司。':'1–4 players per company. Pick a public room or enter a room code.'}</p></div></section><button className="panel city-switch" onClick={()=>{setGuideOpen(false);setInvite(null);solo.go('free');}}>

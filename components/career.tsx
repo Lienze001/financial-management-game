@@ -21,7 +21,7 @@ export function CareerEntry({zh,join,busy,invite,saves}:any){
     if(mode==='accept')return <section className="panel career-network">
         <div className="network-heading"><Users size={22}/><h2>{c('接手公司岗位','Take over a seat')}</h2><span>{c('城市码','City')} · {city}</span></div>
         <p>{c('确认后原成员将失去访问权限。你将接手对方的全部岗位和现有经营进度。请使用与现有成员不同的昵称。','Confirming revokes the previous player’s access and transfers all their roles. Choose a unique nickname.')}</p>
-        {existing?<p>{c('你已在这座城市任职，请从原浏览器返回公司。','You already have a seat here. Resume your company instead.')}</p>:
+        {existing?<p>{c('你已在这座城市任职，请从已有席位返回公司。','You already have a seat here. Resume your company instead.')}</p>:
         <form className="network-form" onSubmit={e=>{e.preventDefault();if(!busy)join('career_accept',{code:city,memberName:member.trim(),invite:ticket});}}>
             <label>{c('你的昵称','Your nickname')}<input required value={member} onChange={e=>setMember(e.target.value)} maxLength={16}/></label>
             <button className="primary" disabled={busy||!member.trim()}>{c('确认接手','Accept handover')}</button>
@@ -48,7 +48,7 @@ export function CareerEntry({zh,join,busy,invite,saves}:any){
             create={()=>switchMode('create')} enterCode={()=>switchMode('rival')}/>:<>
             <p>{create?c('创建一座新城市，进入地图后点击「同城联机」邀请其他公司。','Create a new city. Use City network on the map to invite other companies.'):
                 team?c('与队友共用资金和物业。只有本公司总经理发出的成员邀请才能加入。','Share a company’s cash and property with teammates. You need its general manager’s invitation.'):
-                c('在朋友的地图上创办独立公司，无需公司邀请码。已有公司请用原浏览器返回。','Start a separate business on this map. No team invitation needed. Return to an existing company in the original browser.')}</p>
+                c('在朋友的地图上创办独立公司，无需公司邀请码。已有公司请从保存的席位返回。','Start a separate business on this map. No team invitation needed. Use your saved seat to return.')}</p>
             {create&&<label className="city-choice"><input type="checkbox" checked={listed} onChange={e=>setListed(e.target.checked)}/>
                 {c('在大厅公开并开始计时，任何玩家都能入驻开公司','List in the lobby and start the clock. Anyone can start a company here.')}</label>}
             {!create&&!team&&hosted&&<p className="city-resident"><Building2 size={17}/>{hosted.name[zh?0:1]} · {c('常驻城市，入驻后时钟持续运行。','Persistent city. The clock always runs.')}</p>}
@@ -66,9 +66,9 @@ export function CareerEntry({zh,join,busy,invite,saves}:any){
                 <button className="primary" disabled={busy||!member.trim()||(team?!ticket.trim():!name.trim())||(!create&&(!!existing||city.length!==8))}>
                     {create?<Plus size={17}/>:<Building2 size={17}/>}{create?c('创办联机公司','Found online company'):team?c('加入公司','Join company'):c('入驻并开公司','Start company here')}</button>
             </form>
-            <p className="small">{!create&&existing?c('此浏览器已有该城市的身份，请从上方返回。','This browser already has a seat. Resume above.'):
+            <p className="small">{!create&&existing?c('你已有该城市的身份，请从上方返回。','You already have a seat. Resume above.'):
                 create&&!listed?c('仅凭城市码或同城链接入驻。主办公司总经理可开始计时或在大厅公开城市。','Access by city code or link. The host general manager can start the clock or list the city.'):
-                c('联机进度保存到服务器。请用同一浏览器返回，本机单人存档单独保留。','Progress is saved on the server. Use the same browser to return. Solo saves remain separate.')}</p>
+                c('联机进度保存到服务器。登录账号可跨设备返回，游客需使用原浏览器。','Progress is saved on the server. Sign in to switch devices. Guests need the original browser.')}</p>
         </>}
     </section>;
 }

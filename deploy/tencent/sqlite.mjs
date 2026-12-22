@@ -16,3 +16,5 @@ export const env={DB:{prepare(sql){
   }}}
 }}};
 process.on('SIGTERM',()=>{db.close();process.exit(0)});
+
+export {db};

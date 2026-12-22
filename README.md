@@ -29,9 +29,9 @@ Play in your browser · No account required · 1–4 players per company
 
 ---
 
-**老玩家续玩**　首次使用新网址时，浏览器不会自动带入旧网址的单机存档和联机席位凭证。要继续原来的进度，请用原浏览器打开原来的书签并刷新。两处入口共用同一份联机数据。
+**换设备继续玩**　第一次请用原设备和原浏览器打开原来的游戏网址。在首页注册或登录，保存找回码，点「导入本机进度」。导入会将有效联机席位绑定到账号，并把单人存档复制到空档位。已有云存档不会被覆盖。换设备前请等待「已同步」，再到[官网](https://whereismymoney.games/)登录同一账号。游客仍可免登录游玩。
 
-**Returning players**　Solo saves and seat credentials stay in the browser under the address you used. To resume an existing game, refresh your original bookmark in the same browser. Both addresses share the multiplayer server.
+**Play across devices**　Open your usual game address in the original browser. Register or sign in, store your recovery code and select **Import progress**. Valid guest seats transfer to the account. Solo saves fill empty slots only. Wait for **Synced** before switching devices, then sign in on the [official site](https://whereismymoney.games/). Guest play is still available.
 
 ## ✨ 游戏特色 · Highlights
 
@@ -43,7 +43,7 @@ Play in your browser · No account required · 1–4 players per company
 
 带自己的建筑王朝公司去经历 1973 年油价风暴、2008 年信贷寒冬或 2020 年供应中断。现有债务、设备、团队和未结清的工程一同带入。每个年代单独保存，原公司不受影响。
 
-Take a copy of your career company into a fictional crisis inspired by 1973, 2008 or 2020. Deliver two new contracts, keep $100k in cash and positive equity, and avoid new defaults. Each era has a separate save in this browser.
+Take a copy of your career company into a fictional crisis inspired by 1973, 2008 or 2020. Deliver two new contracts, keep $100k in cash and positive equity, and avoid new defaults. Each era has a separate save slot.
 
 | | 你可以做什么 · What you can do |
 | --- | --- |
@@ -114,7 +114,7 @@ Select a vacant site to compare apartments, shops, offices, warehouses and headq
 
 打开 **建筑王朝 → [长期经营 · 城市大厅](https://whereismymoney.games/?cities=1)**。选择「在这里开公司」入驻已开局的地图，或创建新城市。每城最多 12 家玩家公司，每家 1–4 人。各自拥有资金、岗位、土地和设备，共用城市时钟、工程市场和地图。
 
-新建城市默认凭城市码或同城链接入驻。勾选公开选项后，城市会在大厅展示并开始计时。已有联机城市继续保留原进度，主办公司总经理可以在「同城联机」里随时更改大厅可见性。隐藏仅停止展示，原城市码仍然有效。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理可开始或暂停时钟。现实 30 天为一个经营年，每小时推进一次。离线时间在下次访问时补算，年末自动结转。联机进度独立保存在服务器，请用原浏览器返回。
+新建城市默认凭城市码或同城链接入驻。勾选公开选项后，城市会在大厅展示并开始计时。已有联机城市继续保留原进度，主办公司总经理可以在「同城联机」里随时更改大厅可见性。隐藏仅停止展示，原城市码仍然有效。进入地图后，在左侧「公司管理」里分配岗位、查看审批和最近 150 条操作。主办公司的总经理可开始或暂停时钟。现实 30 天为一个经营年，每小时推进一次。离线时间在下次访问时补算，年末自动结转。联机进度独立保存在服务器。使用账号登录后，可从账号面板返回已有席位。
 
 单人和联机长期经营共用同一套发标规则。每年把 300 份项目随机打乱，从第一批起按顺序抽取，新项目等概率抽取，年内不重复。项目不按难度分阶段解锁，投标仍需满足资质、资金和施工队要求。
 
@@ -159,7 +159,7 @@ Career sites take one machine each. The best available unit goes out automatical
 
 In shared careers, open **Management → Change players**. A general manager can hand over any seat, including their own, even at capacity or at year-end. Privately share the one-use link. It expires after 30 minutes and can be cancelled. The current player keeps access until someone accepts. **Remove** immediately revokes another member's access and redistributes duties. Use a new team invitation to refill the vacancy.
 
-Open **Construction Dynasty → [Career & city lobby](https://whereismymoney.games/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Resume in the original browser. Local solo saves stay separate.
+Open **Construction Dynasty → [Career & city lobby](https://whereismymoney.games/?cities=1)**. Join a city in progress or start one. Each shared map supports up to 12 player companies with 1–4 members per firm. New cities are unlisted by default. Public creation starts the clock. In **City network**, copy a city link for independent firms or select another firm's site to see its tender. Use **Management** to invite your own teammates. Unlisting a city keeps existing codes valid. The host general manager starts or pauses the clock. In solo and shared careers, each year lasts 30 real days. Hourly progress, including automatic year rollover, catches up on return. All 300 tenders are shuffled together every year. Any difficulty can appear from the first draw. The usual bidding requirements still apply. Everyone shares the city and companies keep separate accounts. Sign in to resume linked seats from another device. Solo saves stay separate.
 
 Use **Property** in a career or a Bid or Bust room. Buy a vacant lot and build with your own crew or fund a sealed tender (45 hours in careers, 45 seconds in short rounds). The lowest qualified contractor gets paid at handover. The developer keeps the property and can list it for sale or seek tenants. In careers, property, work in progress and leases continue across years.
 
@@ -218,7 +218,7 @@ The game ships with all four MP3s. To change the arrangements, edit the [score a
 
 ## How to play
 
-Choose a solo mode to play immediately. Pause with the clock controls. Speed controls remain available in stories and Cash Crunch. Save and exit before leaving. Solo saves stay in the current browser and do not sync across devices.
+Choose a solo mode to play immediately. Pause with the clock controls. Speed controls remain available in stories and Cash Crunch. Save and exit before leaving. Signed-in saves sync on the official server. Guest saves stay in the current browser.
 
 **Online multiplayer**
 

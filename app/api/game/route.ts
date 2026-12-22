@@ -11,7 +11,7 @@ import { teamForKey, normalizeCompanyName } from '../../../lib/team-play.mjs';
 export const dynamic = 'force-dynamic';
 const json = (v: unknown, status = 200) => Response.json(v, { status, headers: { 'Cache-Control': 'no-store' } });
 async function digest(token: string) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)); return Array.from(new Uint8Array(b), b => b.toString(16).padStart(2, '0')).join(''); }
-export async function POST(req: Request) {
+export async function POST(req: Request, access?: {seat?:string}) {
     try {
         if (req.headers.get('origin') && req.headers.get('origin') !== new URL(req.url).origin)
             return json({ error: '请求来源无效' }, 403);
@@ -71,9 +71,9 @@ export async function POST(req: Request) {
         const careerJoin=['career_team','career_rival','career_accept'].includes(b.type);
         const join = b.type === 'join'||careerJoin;
         let secret = join ? crypto.randomUUID() + crypto.randomUUID() : token;
-        if (!secret)
+        if (!secret && !access?.seat)
             return json({ error: '请先加入房间' }, 401);
-        let key = await digest(secret);
+        let key = (!join && access?.seat) || await digest(secret);
         let name = normalizeCompanyName(b.name);
         if (join && !careerJoin && (!name || name.length > 16))
             throw Error('公司名称需要 1–16 个字符');

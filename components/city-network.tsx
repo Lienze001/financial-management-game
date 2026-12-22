@@ -74,8 +74,8 @@ export function CityNetwork({state,language,act,busy,visit,setTab,solo,world}:an
     const {career,me,code}=state;
     const [copied,setCopied]=useState(false),[fallback,setFallback]=useState('');
     if(!career)return <section className="panel career-network">
-        <h2>{c('当前是本机单人存档','Local solo career')}</h2>
-        <p>{c('联机城市由多家公司共同经营。进入大厅后，可以创建城市或加入朋友的地图。本机公司单独保存，资产不会转入联机城市。','Create or join a shared map in the city lobby. Your solo company stays saved separately and its assets stay here.')}</p>
+        <h2>{c('当前是单人存档','Solo career')}</h2>
+        <p>{c('联机城市由多家公司共同经营。进入大厅后，可以创建城市或加入朋友的地图。单人公司单独保存，资产不会转入联机城市。','Create or join a shared map in the city lobby. Your solo company stays saved separately and its assets stay here.')}</p>
         <button className="primary" onClick={()=>solo.go('free')}>{c('保存并前往城市大厅','Save and open city lobby')}</button>
     </section>;
     const firms=humanFirms(state.teams);

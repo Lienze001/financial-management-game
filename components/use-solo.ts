@@ -1,5 +1,6 @@
 
 'use client';
+import {gameRead,gameWrite,player} from './player-store';
 import { useEffect, useRef, useState } from 'react';
 import { setClock, calendarProgress } from '../lib/calendar.mjs';
 import { syncSoloCalendar, startSolo, chooseStory, stepSolo, playSolo, soloView, companySummary, eras } from '../lib/solo.mjs';
@@ -8,13 +9,13 @@ export type Screen = 'home' | 'multi' | 'free' | 'story' | 'cash';
 const slot = (key: string) => 'wmm:v1:' + key;
 const keyOf = (game: any) => game.solo.era || game.solo.mode;
 function read(key: string) {
-    const data = localStorage.getItem(slot(key));
+    const data = gameRead(slot(key));
     if (!data) return null;
     const game = JSON.parse(data);
     if (keyOf(game) !== key || !game.teams[0]?.id) throw Error('存档无法读取 / Cannot read save');
     if (key === 'free') {
         const legacy = game.solo.calendarAt == null;
-        if (syncSoloCalendar(game) || legacy) localStorage.setItem(slot(key), JSON.stringify(game));
+        if (syncSoloCalendar(game) || legacy) gameWrite(slot(key), JSON.stringify(game));
     }
     return game;
 }
@@ -28,6 +29,7 @@ export function useSolo(setState: (state:any)=>void, setError:(error:string)=>vo
     const zh = language === 'zh';
 
     function refresh(event?: StorageEvent) {
+        if (event && player) return;
         if (event && game.current?.solo.mode === 'free' && event.key === slot('free') && event.newValue) {
             game.current = read('free');
             render();
@@ -44,7 +46,7 @@ export function useSolo(setState: (state:any)=>void, setError:(error:string)=>vo
     function save() {
         if (!game.current) return true;
         try {
-            localStorage.setItem(slot(keyOf(game.current)), JSON.stringify(game.current));
+            gameWrite(slot(keyOf(game.current)), JSON.stringify(game.current));
             setWarning(false);
             return true;
         } catch { setWarning(true); return false; }
